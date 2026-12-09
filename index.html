@@ -278,6 +278,14 @@ button.cd:hover{border-color:var(--acc)}
 .gc .st.on{color:var(--pinkt);font-weight:600}
 .gc .none{font-size:14px;color:var(--mute);padding:8px 4px}
 .rule{padding:16px 18px;margin-bottom:14px;font-size:15px}
+.dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.dbox{padding:18px;display:flex;flex-direction:column;gap:8px}
+.dbox h3{font-size:20px}
+.dbox p{margin:0;font-size:15px;color:var(--mute)}
+.dbox .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:6px}
+#bkState b{font-weight:600}
+#bkState.old{border-color:var(--holb);background:var(--hol)}
+textarea.paste{width:100%;min-height:160px;font:14px/1.4 ui-monospace,Menlo,monospace;border:1px solid var(--line);border-radius:10px;background:var(--soft);color:var(--ink);padding:10px}
 .rule p{margin:0 0 6px}
 .rule p:last-child{margin:0}
 .tag{font-size:13px;padding:2px 8px;border-radius:999px;background:var(--hol);white-space:nowrap}
@@ -289,6 +297,7 @@ footer .lnk{font-size:14px}
     <button role="tab" type="button" data-tab="list">All leaves</button>
     <button role="tab" type="button" data-tab="docs">Doctors</button>
     <button role="tab" type="button" data-tab="hols">Holidays</button>
+    <button role="tab" type="button" data-tab="data">Save and transfer</button>
   </nav>
 
   <section id="t-plan" role="tabpanel">
@@ -346,10 +355,42 @@ footer .lnk{font-size:14px}
     <p class="hint">Islamic holidays follow the moon, so their dates are expected until the Civil Service Commission announces them. Edit a holiday when the official dates come out.</p>
   </section>
 
+  <section id="t-data" role="tabpanel" hidden>
+    <div class="panel rule" id="bkState"></div>
+    <div class="dgrid">
+      <div class="panel dbox">
+        <h3>Save a backup file</h3>
+        <p>One file with all doctors, groups, leaves and holidays. Keep it in Files or iCloud Drive, or email it to yourself.</p>
+        <div class="row"><button class="btn pri" id="bkSave" type="button">Save backup file</button></div>
+      </div>
+      <div class="panel dbox">
+        <h3>Send to another device</h3>
+        <p>Opens the share menu so you can AirDrop the backup to your iPad or Mac, or send it to a colleague by WhatsApp or email.</p>
+        <div class="row"><button class="btn pri" id="bkSend" type="button">Send backup</button></div>
+        <p class="hint" id="bkSendNote" hidden>Sharing is not available in this browser. Use Save backup file instead, then send the file yourself.</p>
+      </div>
+      <div class="panel dbox">
+        <h3>Load a backup</h3>
+        <p>On the other device, open this app and choose the backup file. It replaces the data on that device, and you can undo straight after.</p>
+        <div class="row"><label class="btn" style="display:inline-flex;align-items:center;cursor:pointer">Choose backup file<input type="file" id="restore" accept=".json,application/json,text/plain" hidden></label></div>
+      </div>
+      <div class="panel dbox">
+        <h3>Copy and paste between Mac and iPad</h3>
+        <p>Copy all the data here, then tap Paste data in the app on the other device. If both use the same Apple ID, what you copy on the Mac can be pasted on the iPad.</p>
+        <div class="row"><button class="btn" id="cpAll" type="button">Copy all data</button><button class="btn" id="psAll" type="button">Paste data</button></div>
+      </div>
+      <div class="panel dbox">
+        <h3>For Excel</h3>
+        <p>All leaves with group, dates, last working day, back to work and notes.</p>
+        <div class="row"><button class="btn" id="csv2" type="button">Download CSV</button><button class="btn" id="xl2" type="button">Copy for Excel</button></div>
+      </div>
+    </div>
+    <p class="hint">On the iPad, the app on the Home Screen and the same page in Safari keep separate copies of the data. Use the same one each time, or move the data with a backup.</p>
+  </section>
+
   <footer>
-    <span>Version 6 · Data is saved on this device only.</span>
-    <button class="lnk" id="backup" type="button">Save a backup file</button>
-    <label class="lnk" style="display:inline-flex;align-items:center;cursor:pointer">Restore from backup<input type="file" id="restore" accept=".json,application/json" hidden></label>
+    <span>Version 8 · Data is saved on this device only.</span>
+    <button class="lnk" type="button" data-tab="data" data-go="1">Save and transfer data</button>
   </footer>
  </div>
 </main>
@@ -459,6 +500,18 @@ dialog h2{font-size:28px}
   </form>
 </dialog>
 
+<dialog id="dP">
+  <form id="fP" novalidate>
+    <h2>Paste data</h2>
+    <label class="fld">Paste the copied data here<textarea class="paste" id="pTxt" spellcheck="false" autocapitalize="off"></textarea></label>
+    <p class="msg" id="pMsg" aria-live="polite"></p>
+    <div class="dact">
+      <button type="button" class="btn" data-close>Cancel</button>
+      <button type="submit" class="btn pri">Load this data</button>
+    </div>
+  </form>
+</dialog>
+
 <dialog id="dR">
   <form id="fR" novalidate>
     <h2>Restore backup?</h2>
@@ -549,7 +602,7 @@ const status=t=>{$('#status').textContent=t};
 function save(){S.saved=new Date().toISOString();try{localStorage.setItem(KEY,JSON.stringify(S));status('Saved on this device at '+hm())}catch(e){status('Could not save: this browser is blocking storage')}}
 let tT=0;
 function toast(msg,undo){$('#toastT').textContent=msg;const b=$('#toastB');b.hidden=!undo;b.onclick=undo?()=>{undo();}:null;const t=$('#toast');t.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>t.classList.remove('on'),undo?7000:3500)}
-function change(fn,msg,undoable){const before=JSON.stringify(S);fn();save();renderAll();toast(msg,undoable?()=>{S=JSON.parse(before);save();renderAll();toast('Undone')}:null)}
+function change(fn,msg,undoable){const before=JSON.stringify(S);fn();save();renderAll();renderData();toast(msg,undoable?()=>{S=JSON.parse(before);save();renderAll();toast('Undone')}:null)}
 
 /* presets */
 const PRE=[['today','Today'],['week','This week'],['next7','Next 7 days'],['month','This month'],['nmonth','Next month'],['all','Whole period']];
@@ -717,7 +770,7 @@ function renderHols(){
 }
 
 function renderTabs(){for(const b of document.querySelectorAll('[data-tab]'))b.setAttribute('aria-selected',b.dataset.tab===ui.tab);
-  for(const t of['plan','list','docs','hols'])$('#t-'+t).hidden=ui.tab!==t}
+  for(const t of['plan','list','docs','hols','data'])$('#t-'+t).hidden=ui.tab!==t;renderData()}
 function renderAll(){derive();
   const p=S.period;$('#sub').textContent=`${MONL[P(p.from).getMonth()]} ${P(p.from).getFullYear()} to ${MONL[P(p.to).getMonth()]} ${P(p.to).getFullYear()} · ${pl(S.doctors.length,'doctor')} · ${pl(LV().length,'leave')}`;
   renderQuery();renderTabs();renderPlan();renderList();renderDocs();renderHols()}
@@ -816,12 +869,33 @@ $('#dlCsv').addEventListener('click',()=>{const q=c=>/[",\n]/.test(c)?'"'+c.repl
 $('#copyList').addEventListener('click',()=>{const a=ui.from,b=ui.to;const n=new Set(lastWho.map(l=>l.doc)).size;let t=`Doctors away ${fR(a,b)}: ${n} of ${S.doctors.length}\n`,g=null;
   for(const l of lastWho){const d=DM[l.doc],e=EF.get(l.id),hs=holText(l);if(d.group!==g){g=d.group;t+=`\n${g}\n`}t+=`- ${d.name}: leave ${fRs(l.from,l.to)} (${pl(dd(l.from,l.to)+1,'day')}), last working day ${fW(e.last)}, back ${fW(e.back)}${hs?'. Holidays: '+hs:''}\n`}copyText(t.trim(),'List copied')});
 $('#printList').addEventListener('click',()=>{try{window.print()}catch(e){toast('Printing is not available here')}});
-$('#backup').addEventListener('click',()=>{fileOut('Neonatal leaves backup '+TODAY+'.json',JSON.stringify(S,null,1),'application/json');toast('Backup file created')});
+const BKKEY='nlt-lastbackup-v1';
+const bkName=()=>'Neonatal leaves backup '+TODAY+'.json';
+const bkText=()=>JSON.stringify(Object.assign({app:'neonatal-leaves-tracker'},S),null,1);
+function markBackup(how){try{localStorage.setItem(BKKEY,JSON.stringify({at:new Date().toISOString(),how,saved:S.saved||''}))}catch(e){}renderData()}
+function renderData(){const el=$('#bkState');if(!el)return;let b=null;try{b=JSON.parse(localStorage.getItem(BKKEY)||'null')}catch(e){}
+  const fmtT=iso=>{const d=new Date(iso);return fDY(F(d))+' at '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+  const changed=S.saved&&(!b||S.saved>b.at);
+  el.className='panel rule'+(changed?' old':'');
+  el.innerHTML=`<p><b>Data on this device:</b> ${pl(S.doctors.length,'doctor')}, ${pl(LV().length,'leave')}, ${pl(S.holidays.length,'holiday')}${S.saved?' · last change '+esc(fmtT(S.saved)):''}.</p><p>${b?`<b>Last backup:</b> ${esc(fmtT(b.at))}${changed?' · there are changes since then, so save a new backup.':' · nothing has changed since.'}`:'<b>No backup made yet on this device.</b> Save one so your data is safe if the browser is cleared.'}</p>`;
+  const can=!!(navigator.canShare&&navigator.share);$('#bkSendNote').hidden=can;$('#bkSend').hidden=!can}
+$('#bkSave').addEventListener('click',()=>{fileOut(bkName(),bkText(),'application/json');markBackup('file');toast('Backup file saved')});
+$('#bkSend').addEventListener('click',async()=>{try{const f=new File([bkText()],bkName(),{type:'application/json'});
+  if(!(navigator.canShare&&navigator.canShare({files:[f]})))throw 0;await navigator.share({files:[f],title:'Neonatal leaves backup'});markBackup('send');toast('Backup sent')}
+  catch(e){if(e&&e.name==='AbortError')return;toast('Sharing did not work here. Use Save backup file instead.')}});
+$('#cpAll').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(bkText());markBackup('copy');toast('All data copied. Now tap Paste data on the other device.')}catch(e){toast('Copying is blocked in this browser. Use Save backup file instead.')}});
+const allRows=fn=>{const k=[ui.lf,ui.lq];ui.lf='all';ui.lq='';try{fn()}finally{[ui.lf,ui.lq]=k}};
+$('#csv2').addEventListener('click',()=>allRows(()=>$('#dlCsv').click()));
+$('#xl2').addEventListener('click',()=>allRows(()=>$('#copyX').click()));
 let pendingR=null;
+function offerRestore(text){let x;try{x=JSON.parse(String(text).trim())}catch(e){return false}
+  if(!valid(x))return false;delete x.app;if(!Array.isArray(x.holidays))x.holidays=[];pendingR=migrate(x);
+  $('#rMsg').textContent=`This data has ${pl(x.doctors.length,'doctor')} and ${pl(x.leaves.length,'leave')}${x.saved?', last changed '+fDY(F(new Date(x.saved))):''}. It will replace what is on this device now. You can undo straight after.`;openD($('#dR'));return true}
 $('#restore').addEventListener('change',async e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
-  try{const x=JSON.parse(await f.text());if(!valid(x))throw 0;if(!Array.isArray(x.holidays))x.holidays=[];pendingR=migrate(x);
-    $('#rMsg').textContent=`This backup has ${pl(x.doctors.length,'doctor')} and ${pl(x.leaves.length,'leave')}${x.saved?', saved '+fDY(F(new Date(x.saved))):''}. It will replace what is on this device now. You can undo straight after.`;openD($('#dR'))}
-  catch(err){toast('That file is not a leaves backup')}});
+  if(!offerRestore(await f.text()))toast('That file is not a leaves backup')});
+$('#psAll').addEventListener('click',async()=>{let t='';try{t=await navigator.clipboard.readText()}catch(e){}
+  if(t&&offerRestore(t))return;$('#pTxt').value='';$('#pMsg').textContent='';openD($('#dP'));setTimeout(()=>$('#pTxt').focus(),50)});
+$('#fP').addEventListener('submit',e=>{e.preventDefault();const t=$('#pTxt').value;closeD($('#dP'));if(!offerRestore(t)){openD($('#dP'));$('#pMsg').textContent='This is not data copied from the leaves app. Copy it again with Copy all data.';$('#pMsg').className='msg warn'}});
 $('#fR').addEventListener('submit',e=>{e.preventDefault();closeD($('#dR'));if(!pendingR)return;const x=pendingR;pendingR=null;change(()=>{S=x},'Backup restored',true)});
 
 /* events */
@@ -835,7 +909,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('button,[data-tk]
   if(t.dataset.gi!=null){openGroup(+t.dataset.gi);return}
   if(t.dataset.hd){openHol(t.dataset.hd);return}
   if(t.dataset.p){[ui.from,ui.to]=preset(t.dataset.p);followPlan();keepUI();renderQuery();renderPlan();return}
-  if(t.dataset.tab){ui.tab=t.dataset.tab;keepUI();renderTabs();return}
+  if(t.dataset.tab){ui.tab=t.dataset.tab;keepUI();renderTabs();if(t.dataset.go)$('.tabs').scrollIntoView({behavior:'smooth'});return}
   if(t.dataset.ps!=null){ui.ps=+t.dataset.ps;keepUI();renderPlan();return}
   if(t.dataset.tk){openLeave(null,{doc:t.dataset.tk,from:t.dataset.w,to:add(t.dataset.w,4)})}});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches&&e.target.matches('tr[data-lv]'))openLeave(e.target.dataset.lv)});

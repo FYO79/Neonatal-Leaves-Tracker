@@ -1,4 +1,4 @@
-# Neonatal Department Leaves Tracker (version 6)
+# Neonatal Department Leaves Tracker (version 8)
 
 Pick any dates and the app shows how many doctors are away, who they are, and how many are away on each day. It covers November 2026 to December 2027 and starts with the 54 doctors and 23 leaves from the Excel planner.
 
@@ -9,7 +9,7 @@ Pick any dates and the app shows how many doctors are away, who they are, and ho
 | `index.html` | The whole app, including the starting data |
 | `sw.js` | Makes the app work offline |
 | `manifest.webmanifest` | Lets you add it to the iPad or Mac home screen / Dock |
-| `icon-192.png`, `icon-512.png`, `apple-touch-icon.png` | App icons |
+| `icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, `apple-touch-icon.png` | App icons (NICU monitor) |
 
 ## Put it on GitHub Pages
 
@@ -24,8 +24,7 @@ On the iPad, open that link in Safari, tap **Share → Add to Home Screen**. On 
 
 Changes are saved in the browser on each device. Nothing is sent anywhere, so the Mac and the iPad each keep their own copy.
 
-- **Save a backup file** (bottom of the page) downloads all doctors, groups, leaves and holidays as one `.json` file.
-- **Restore from backup** on another device loads that file, so you can move your data between the Mac and iPad.
+- Open the **Save and transfer** tab to save a backup file, send it to another device, load it there, or copy and paste the data between the Mac and iPad.
 - Make a backup now and then. Clearing Safari's website data deletes what is saved.
 
 ## How days away are counted
@@ -50,6 +49,20 @@ The **Holidays** tab lists Kuwait public holidays for the period. The Islamic on
 
 Data already saved on a device is regrouped this way the first time the new version opens.
 
+## What changed in version 8
+
+- New app icon: a NICU bedside monitor with a heartbeat line, a date and a row of days with leave days in green.
+
+## What changed in version 7
+
+- New **Save and transfer** tab:
+  - **Save backup file**: one file with all doctors, groups, leaves and holidays.
+  - **Send backup**: opens the share menu (AirDrop to the iPad or Mac, WhatsApp, email).
+  - **Load a backup**: on the other device, choose the file; it replaces the data there, with undo.
+  - **Copy all data / Paste data**: copy on one device, paste on the other (works across Mac and iPad with the same Apple ID).
+  - **For Excel**: download all leaves as CSV, or copy them to paste into Excel.
+  - Shows when the last backup was made and warns when there are changes since.
+
 ## What changed in version 6
 
 - Name colours in the calendar: green = on leave, orange = away only because a weekend or holiday is joined to the leave.
@@ -68,4 +81,4 @@ Data already saved on a device is regrouped this way the first time the new vers
 
 ## Updating the app later
 
-Upload the new `index.html` over the old one. In `sw.js`, change `VERSION = 'leaves-v6'` to `'leaves-v7'` (and so on), and upload that too, so devices pick up the new version. Data saved on each device is kept.
+Upload the new `index.html` over the old one. In `sw.js`, change `VERSION = 'leaves-v8'` to `'leaves-v9'` (and so on), and upload that too, so devices pick up the new version. Data saved on each device is kept.
