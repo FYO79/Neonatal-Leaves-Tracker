@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Neonatal Department Leaves Tracker</title>
+<meta name="description" content="Leave tracker for the neonatal department: pick any dates to see how many doctors are on leave and who they are.">
+<meta name="theme-color" content="#06222e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Leaves">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a calm, exact staffing tool for a hospital department
+   IDEA the ward's leave wall-planner, with a live headcount for any dates
+   PICTURE a day-by-day strip of how many doctors are away, drawn large under the headcount
+   COLOUR ice ground, deep ink header band, hot pink for leave, pale pink for weekend/holiday days joined to a leave
+   TYPE Space Grotesk for titles and figures + Inter for text
+   LAYOUT laptop/iPad landscape: dates row, then count+strip beside the who-is-away list; narrow: stacked */
+:root{color-scheme:light dark;--bg:light-dark(#dff1f7,#06222e);--ink:light-dark(#06222e,#e4f3f8);--panel:light-dark(#ffffff,#0b3040);--soft:light-dark(#eef8fb,#0a2a38);--line:light-dark(#b9d7e2,#1e4b5d);--mute:light-dark(#46636f,#97b7c3);--pink:light-dark(#a9d98f,#4f8a3f);--pinks:light-dark(#e4f4db,#24402a);--pinkt:light-dark(#0b6b7a,#6cc9d6);--acc:light-dark(#0b6b7a,#6cc9d6);--lvt:light-dark(#1d4b14,#ecf8e6);--lvc:light-dark(#9fd685,#4f8a3f);--warn:light-dark(#b42318,#fd8b7f);--we:light-dark(#eeeafc,#28264a);--onl:light-dark(#127a2e,#7ee08f);--adjc:light-dark(#c2410c,#fdba74);--holb:light-dark(#e0a800,#f2c94c);--holt:light-dark(#6b4e00,#f6dc8a);--prib:light-dark(#0b6b7a,#6cc9d6);--prit:light-dark(#ffffff,#06222e);--band:light-dark(#06222e,#021720);--hol:light-dark(#fff4c7,#3d3412);--disp:"Space Grotesk",system-ui,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+[hidden]{display:none!important}
+h1,h2,h3{font-family:var(--disp);font-weight:600;letter-spacing:-.02em;line-height:1.05;margin:0}
+.band{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--panel);font-weight:500;white-space:nowrap}
+.btn:hover{border-color:var(--ink)}
+.pri{background:var(--prib);border-color:var(--prib);color:var(--prit)}
+.pri:hover{border-color:var(--prib);filter:brightness(1.08)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px}
+.fld{display:grid;gap:4px;font-size:14px;color:var(--mute);font-weight:500}
+.fld input,.fld select{min-height:44px;font-size:16px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--soft);color:var(--ink);width:100%}
+.chip{min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:transparent;font-size:15px;white-space:nowrap}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.lnk{background:none;border:0;color:var(--pinkt);font-weight:600;min-height:44px;padding:0 8px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--band);color:#e9f6fa;padding-top:max(22px,env(safe-area-inset-top,0px));padding-bottom:24px}
+.top .wrap{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:flex-end;justify-content:space-between}
+.top h1{font-size:clamp(30px,4vw,46px);text-wrap:balance;max-width:16ch}
+.top p{margin:10px 0 0;color:#a9cbd6;font-size:15px}
+.acts{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.top .btn:not(.pri){background:transparent;color:#e9f6fa;border-color:#2f5d6e}
+.top .btn:not(.pri):hover{border-color:#e9f6fa}
+.top #status{margin-top:2px;font-size:14px;color:#7fb0bf}
+</style>
+<header class="band top">
+  <div class="wrap">
+    <div>
+      <h1>Neonatal Department Leaves Tracker</h1>
+      <p id="sub">November 2026 to December 2027</p>
+      <p id="status" role="status"></p>
+    </div>
+    <div class="acts">
+      <button class="btn" id="addDoc" type="button">Add doctor</button>
+      <button class="btn" id="rmDoc" type="button">Remove doctor</button>
+      <button class="btn pri" id="addLeave" type="button">Add leave</button>
+    </div>
+  </div>
+</header>
+
+<style>
+main{padding-top:20px;padding-bottom:40px}
+.qrow{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:flex-end;padding:14px 16px}
+.dates{display:grid;grid-template-columns:repeat(2,minmax(150px,190px));gap:12px}
+.pre{display:flex;flex-wrap:wrap;gap:8px}
+.res{display:grid;gap:16px;margin-top:16px}
+.bg2{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(0,1fr);gap:20px 32px;align-items:start}
+@media(max-width:1000px){.bg2{grid-template-columns:minmax(0,1fr)}}
+.side .cap:first-child{margin-top:4px}
+
+.big{padding:20px 20px 16px}
+.hd{display:flex;flex-wrap:wrap;gap:16px 28px;align-items:flex-end;justify-content:space-between}
+.count{display:flex;align-items:flex-end;gap:14px}
+.count b{font:600 clamp(68px,9vw,108px)/.82 var(--disp);color:var(--pinkt);letter-spacing:-.04em}
+.count span{font-size:18px;line-height:1.3;font-weight:500}
+.count small{display:block;color:var(--mute);font-size:15px;font-weight:400}
+.stats{display:flex;gap:14px 26px;margin:0;flex-wrap:wrap}
+.stats div{display:grid;gap:2px}
+.stats dt{font-size:13px;color:var(--mute)}
+.stats dd{margin:0;font:600 28px/1 var(--disp)}
+.stats dd small{display:block;font:400 13px/1.3 Inter,sans-serif;color:var(--mute);margin-top:3px;white-space:nowrap}
+.cap{margin:22px 0 6px;font-size:14px;color:var(--mute)}
+.ct{font:600 20px/1.2 var(--disp);letter-spacing:-.01em;margin:26px 0 10px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+.cal .ch{font-size:13px;font-weight:600;color:var(--mute);padding:2px 6px;border-radius:6px}
+.cal .ch.we{background:var(--we);color:var(--ink)}
+.cd{min-height:58px;border:1px solid var(--line);border-radius:7px;background:var(--panel);padding:3px 5px 4px;display:flex;flex-direction:column;align-items:stretch;gap:2px;text-align:left;color:var(--ink)}
+.cd.we{background:var(--we)}
+.cd.ho{background:var(--hol)}
+button.cd:hover{border-color:var(--acc)}
+.cd .ctop{display:flex;justify-content:space-between;align-items:center;gap:4px;flex-wrap:wrap}
+.cd .dn{font-size:13px;font-weight:600;white-space:nowrap}
+.cd .cnt{font-size:12px;font-weight:700;white-space:nowrap;min-width:20px;text-align:center;padding:0 6px;line-height:18px;border-radius:999px;background:color-mix(in srgb,var(--lvc) var(--a,0%),transparent)}
+.cd .cnt.z{color:var(--mute);font-weight:400;padding:1px 0}
+.cd .hl{font-size:12px;font-weight:600;color:var(--holt);border-left:3px solid var(--holb);padding-left:5px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cd .nms{display:flex;flex-direction:column;gap:0;font-size:12px;line-height:1.25}
+.cd .nms span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--onl);font-weight:600}
+.cd .nms .adj{color:var(--adjc);font-style:italic}
+.cd.out{background:transparent;border-style:dashed;opacity:.5}
+.cd.sel{outline:3px solid var(--acc);outline-offset:-2px}
+.cd.td .dn::after{content:" · today";font-weight:600;color:var(--acc)}
+@media(max-width:900px){.cd{padding:3px 4px 4px}}
+@media(max-width:600px){.cd{min-height:44px;padding:3px}.cd .nms,.cd .hl,.cd.td .dn::after{display:none}.cd .cnt{padding:0;background:none}}
+.wks{columns:2 330px;column-gap:28px}
+.wr{display:grid;grid-template-columns:50px 112px minmax(0,1fr) 30px;gap:10px;align-items:center;width:100%;min-height:38px;border:0;border-bottom:1px solid var(--line);background:none;text-align:left;break-inside:avoid;padding:2px 6px;color:var(--ink)}
+.wr:hover,.wr.sel{background:var(--soft)}
+.wr .wn{font-size:13px;color:var(--mute);font-weight:600}
+.wr .wd2{font-size:14px;white-space:nowrap}
+.wr .wb{height:12px;background:var(--soft);border-radius:6px;overflow:hidden}
+.wr .wb i{display:block;height:100%;background:var(--lvc)}
+.wr b{font:600 16px var(--disp);text-align:right}
+.calk{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--mute);margin:12px 0 0;align-items:center}
+.calk i{display:inline-block;width:16px;height:14px;border-radius:4px;border:1px solid var(--line);vertical-align:-2px;margin-right:6px}
+.cald{margin-top:14px;padding:12px 14px;border-radius:10px;background:var(--soft)}
+.cald:empty{display:none}
+.cald p{margin:0 0 8px}
+.cald .dl{display:flex;flex-wrap:wrap;gap:6px}
+.nmc{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:6px 12px;min-height:40px;font-size:14px;text-align:left;color:var(--ink)}
+.nmc span{color:var(--mute)}
+.key{display:none}
+.gb{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:8px}
+.g{display:grid;grid-template-columns:auto auto;gap:3px 12px;padding:8px 12px;border-radius:10px;background:var(--soft);font-size:14px}
+.g b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.g em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.g .m{grid-column:1/-1;height:4px;background:var(--line);border-radius:2px;overflow:hidden}
+.g .m i{display:block;height:100%;background:var(--lvc)}
+.g.hot em{color:var(--pinkt);font-weight:600}
+.who{padding:18px 18px 8px}
+.whoh{display:flex;justify-content:space-between;align-items:center;gap:8px 16px;flex-wrap:wrap}
+.whoh h2{font-size:26px}
+.whoh h2 small{font:500 16px Inter,sans-serif;color:var(--mute);letter-spacing:0;margin-left:10px;white-space:nowrap}
+.whoh>div:last-child{display:flex;gap:4px}
+.wnote{margin:6px 0 0;font-size:14px;color:var(--mute)}
+.tg{display:inline-block;font-size:13px;padding:0 8px;border-radius:999px;background:light-dark(#dcedf9,#1b3d55);color:var(--ink);margin:4px 6px 0 0;white-space:nowrap}
+.dsub{display:block;font:400 13px Inter,sans-serif;color:var(--mute);white-space:nowrap;margin-top:2px}
+.wt{width:100%;border-collapse:collapse;font-size:15px;margin-top:12px}
+.wt th{text-align:left;font-size:13px;font-weight:600;color:var(--mute);padding:9px 12px;background:var(--soft);border-bottom:2px solid var(--line);white-space:nowrap}
+.wt td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+.wt tbody tr:last-child td{border-bottom:0}
+.wt tr[data-lv]{cursor:pointer}
+.wt tr[data-lv]:hover td{background:var(--soft)}
+.wt .gr td{background:color-mix(in srgb,var(--line) 40%,var(--panel));font:600 15px var(--disp);padding:7px 12px}
+.wt .gr span{font:400 13px Inter,sans-serif;color:var(--mute);margin-left:10px}
+.wt .nm{width:28%}
+.wt .nm b{display:block;font-weight:600}
+.wt .nm small{display:block;color:var(--mute);font-size:14px;margin-top:1px}
+.wt .dt{white-space:nowrap;font-variant-numeric:tabular-nums}
+.wt td.dt{font-weight:500}
+.wt .num{text-align:right;width:70px}
+.wt td.num{font:600 20px/1.2 var(--disp);font-variant-numeric:tabular-nums}
+.wt .hn{display:block;font-size:14px;line-height:1.4;margin:1px 0 3px}
+.pos{display:inline-block;font-size:13px;padding:0 8px;border-radius:999px;background:var(--hol);margin-left:6px;white-space:nowrap}
+.pos.dur{background:var(--soft);border:1px solid var(--line)}
+.nil{color:var(--mute)}
+@media(max-width:600px){.wt .nm,.wt .num{width:auto}.wt td.num{font-size:16px}}
+.nw{white-space:nowrap}
+.empty{padding:20px 8px;color:var(--mute)}
+</style>
+<main class="band">
+ <div class="wrap">
+  <section class="panel qrow" aria-label="Choose dates">
+    <div class="dates">
+      <label class="fld">From<input type="date" id="qFrom"></label>
+      <label class="fld">To<input type="date" id="qTo"></label>
+    </div>
+    <div class="pre" id="presets"></div>
+  </section>
+
+  <section class="res">
+    <div class="panel big">
+      <div class="bg2">
+        <div class="hd">
+          <div class="count"><b id="nOff">0</b><span id="nOffL"></span></div>
+          <dl class="stats" id="stats"></dl>
+        </div>
+        <div class="side">
+          <p class="cap">Away during these dates, by group</p>
+          <div class="gb" id="gb"></div>
+        </div>
+      </div>
+      <div id="stripW">
+        <h3 class="ct" id="cap"></h3>
+        <div id="cal"></div>
+        <div class="calk" id="calK"></div>
+        <div class="cald" id="calD" aria-live="polite"></div>
+      </div>
+    </div>
+    <div class="panel who">
+      <div class="whoh"><div class="wh1"><h2>Who is away<small id="whoR"></small></h2><p class="wnote">Every doctor away on any day of these dates, including leave that started earlier or carries on after.</p></div><div><button class="lnk" id="copyList" type="button">Copy list</button><button class="lnk" id="printList" type="button">Print</button></div></div>
+      <div class="scroll"><table class="wt stack"><thead><tr><th class="nm">Doctor</th><th class="dt">Last working day</th><th class="dt">Back to work</th><th class="num">Days</th><th>Notes</th></tr></thead><tbody id="whoT"></tbody></table></div>
+    </div>
+  </section>
+
+<style>
+.tabs{display:flex;gap:4px;margin:30px 0 14px;border-bottom:1px solid var(--line);overflow-x:auto}
+.tabs button{min-height:48px;padding:0 16px;border:0;background:transparent;font:600 18px var(--disp);color:var(--mute);border-bottom:3px solid transparent;margin-bottom:-1px;white-space:nowrap}
+.tabs button[aria-selected=true]{color:var(--ink);border-color:var(--acc)}
+.ptools{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:flex-end;margin-bottom:12px}
+.ptools .sp{flex:1}
+.sum{font-size:15px;color:var(--mute);align-self:center}
+.mnav{display:flex;gap:6px;align-items:flex-end}
+.sq{width:44px;padding:0;font-size:20px}
+.chk{display:flex;align-items:center;gap:8px;min-height:44px;font-size:15px}
+.chk input{width:20px;height:20px;accent-color:var(--prib)}
+.hint{font-size:14px;color:var(--mute);margin:10px 2px 0}
+.pw{max-height:min(78vh,940px);overflow:auto;border-radius:14px}
+.wg{border-collapse:separate;border-spacing:0;font-size:14px;min-width:100%}
+.wg th,.wg td{border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:0;text-align:center}
+.wg thead th{position:sticky;z-index:3;background:var(--soft)}
+.wg .r1 th{top:0;height:34px}
+.wg .r2 th{top:34px;height:24px}
+.wg .r3 th{top:58px;height:28px}
+.wg .mo{background:var(--band);color:#e9f6fa;font:600 15px var(--disp);white-space:nowrap;padding:0 8px}
+.wg .mo.alt{background:light-dark(#1f5a75,#0f3c50)}
+.wg .wk{font-size:13px;font-weight:600;color:var(--mute)}
+.wg .wk.tw{background:var(--ink);color:var(--bg)}
+.wg .wd{font-size:13px;white-space:nowrap;font-weight:500;padding:0 4px}
+.wg .wd.hw{background:var(--hol)}
+.wg .wd.qw{box-shadow:inset 0 -4px var(--acc);font-weight:700}
+.wg .sn{position:sticky;left:0;z-index:2;background:var(--panel);text-align:left;width:184px;min-width:184px;max-width:184px}
+.wg .st{position:sticky;left:184px;z-index:2;background:var(--panel);width:62px;min-width:62px;max-width:62px;font-weight:600;font-variant-numeric:tabular-nums;box-shadow:inset -2px 0 var(--line)}
+.wg thead .sn,.wg thead .st{z-index:5;background:var(--band);color:#e9f6fa;font:600 14px var(--disp);line-height:1.15;padding:0 10px}
+.wg thead .st{padding:0 4px;font-size:13px}
+.wg .sn button{border:0;background:none;width:100%;height:32px;text-align:left;padding:0 10px;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.wg td.c{min-width:54px;width:54px;height:32px;cursor:copy;font-size:13px}
+.wg td.c.now{background:color-mix(in srgb,var(--ink) 5%,transparent)}
+.wg td.c.p{background:var(--pinks)}
+.wg td.c.L{background:var(--pink);color:var(--lvt);font-weight:700;cursor:pointer}
+.wg td.c.p{cursor:pointer}
+.wg tr.gr th,.wg tr.gr td{background:light-dark(#cfe6ee,#123f50);height:30px}
+.wg tr.gr th.sn{width:auto;max-width:none}
+.wg tr.gr th{font:600 15px var(--disp);padding:0 10px;text-align:left;white-space:nowrap}
+.wg tr.gr th span{font:400 13px Inter,sans-serif;color:var(--mute);margin-left:8px}
+.wg tbody tr:not(.gr):hover .sn{background:var(--soft)}
+.leg{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--mute);margin:10px 2px 0}
+.leg i{display:inline-flex;align-items:center;justify-content:center;width:22px;height:18px;border-radius:3px;margin-right:6px;vertical-align:-3px;font:700 12px Inter,sans-serif;font-style:normal;color:var(--lvt);border:1px solid var(--line)}
+.lt{width:100%;border-collapse:collapse;font-size:15px}
+.lt th{text-align:left;font-size:13px;color:var(--mute);font-weight:500;padding:10px;border-bottom:1px solid var(--line);white-space:nowrap}
+.lt td{padding:8px 10px;border-bottom:1px solid var(--line)}
+.lt tr:last-child td{border-bottom:0}
+.lt .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.lt .dt{white-space:nowrap}
+.lt tr.past td{color:var(--mute)}
+.lt tr.now td:first-child{box-shadow:inset 4px 0 var(--lvc)}
+.scroll{overflow-x:auto}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media(max-width:600px){.lt{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding:8px 0;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 12px;text-align:right}.stack td::before{content:attr(data-l);color:var(--mute);text-align:left}.stack td:empty{display:none}.lt tr.now td:first-child{box-shadow:none}}
+.dg{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px;align-items:start}
+.gc{padding:14px 14px 8px}
+.gc header{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.gc h3{font-size:20px}
+.gc h3 small{font:400 14px Inter,sans-serif;color:var(--mute);margin-left:6px}
+.gc ul{list-style:none;margin:6px 0 0;padding:0}
+.gc li button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;width:100%;text-align:left;padding:10px 4px;border:0;border-top:1px solid var(--line);background:transparent;min-height:44px;align-items:center}
+.gc li button:hover{background:var(--soft)}
+.gc li.dr{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;border-top:1px solid var(--line)}
+.gc li.dr button[data-dc]{border-top:0;grid-template-columns:minmax(0,1fr);gap:0}
+.gc li.dr button[data-dc] span:first-child{font-weight:500}
+.gc li .rm{width:auto;border:0;border-top:0;background:none;color:var(--warn);font-size:14px;font-weight:600;padding:0 8px;min-height:44px;display:block}
+.gc .st{font-size:13px;color:var(--mute);white-space:nowrap}
+.gc .st.on{color:var(--pinkt);font-weight:600}
+.gc .none{font-size:14px;color:var(--mute);padding:8px 4px}
+.rule{padding:16px 18px;margin-bottom:14px;font-size:15px}
+.rule p{margin:0 0 6px}
+.rule p:last-child{margin:0}
+.tag{font-size:13px;padding:2px 8px;border-radius:999px;background:var(--hol);white-space:nowrap}
+footer{font-size:13px;color:var(--mute);padding:26px 0 8px;display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center}
+footer .lnk{font-size:14px}
+</style>
+  <nav class="tabs" role="tablist" aria-label="Views">
+    <button role="tab" type="button" data-tab="plan">Planner</button>
+    <button role="tab" type="button" data-tab="list">All leaves</button>
+    <button role="tab" type="button" data-tab="docs">Doctors</button>
+    <button role="tab" type="button" data-tab="hols">Holidays</button>
+  </nav>
+
+  <section id="t-plan" role="tabpanel">
+    <div class="ptools">
+      <div class="mnav">
+        <button class="btn sq" id="pPrev" type="button" aria-label="Earlier month">‹</button>
+        <label class="fld">Starting month<select id="pMonth"></select></label>
+        <button class="btn sq" id="pNext" type="button" aria-label="Later month">›</button>
+      </div>
+      <div class="pre" id="pSpan">
+        <button class="chip" type="button" data-ps="3">3 months</button>
+        <button class="chip" type="button" data-ps="6">6 months</button>
+        <button class="chip" type="button" data-ps="0">Whole period</button>
+      </div>
+      <label class="chk"><input type="checkbox" id="pOnly"> Only doctors with leave in view</label>
+    </div>
+    <div class="panel pw" id="pw"><table class="wg" id="plan"></table></div>
+    <div class="leg"><span><i style="background:var(--pink)">L</i>On leave that week</span><span><i style="background:var(--pinks)"></i>Only the weekend or a holiday joined to a leave</span><span><i style="background:var(--hol)"></i>Week with a public holiday</span><span><i style="box-shadow:inset 0 -4px var(--acc);background:var(--soft)"></i>The dates you chose above</span><span><i style="background:var(--ink)"></i>This week</span></div>
+    <p class="hint">Weeks run Sunday to Saturday. Tap an L to edit that leave, or tap an empty square to add leave starting that Sunday.</p>
+  </section>
+
+  <section id="t-list" role="tabpanel" hidden>
+    <div class="ptools">
+      <label class="fld">Search<input id="lq" type="search" placeholder="Name, group or note" autocomplete="off"></label>
+      <label class="fld">Show<select id="lf"><option value="up">Current and upcoming</option><option value="all">All leaves</option><option value="past">Past</option></select></label>
+      <span class="sum" id="lsum"></span>
+      <span class="sp"></span>
+      <button class="btn" id="copyX" type="button">Copy for Excel</button>
+      <button class="btn" id="dlCsv" type="button">Download CSV</button>
+    </div>
+    <div class="panel scroll"><table class="lt stack"><thead><tr><th>Doctor</th><th>Group</th><th>From</th><th>To</th><th class="num">Days</th><th>Last working day</th><th>Back to work</th><th>Note</th><th><span class="vh">Edit</span></th></tr></thead><tbody id="ltb"></tbody></table></div>
+  </section>
+
+  <section id="t-docs" role="tabpanel" hidden>
+    <div class="ptools">
+      <span class="sum" id="dsum"></span>
+      <span class="sp"></span>
+      <button class="btn" id="addGroup" type="button">Add group</button>
+      <button class="btn pri" id="addDoc2" type="button">Add doctor</button>
+    </div>
+    <div class="dg" id="dg"></div>
+  </section>
+
+  <section id="t-hols" role="tabpanel" hidden>
+    <div class="panel rule">
+      <p><b>How leave days are counted.</b> Working days are Sunday to Thursday. A doctor counts as away from the day after their last working day before the leave, until the day before they are back at work.</p>
+      <p>So a leave ending on Thursday means back on Sunday, and a leave starting on Sunday means the last working day is Thursday. If a public holiday sits next to the leave, it is counted too, and the doctor returns on the first official working day.</p>
+    </div>
+    <div class="ptools">
+      <span class="sum" id="hsum"></span>
+      <span class="sp"></span>
+      <button class="btn pri" id="addHol" type="button">Add holiday</button>
+    </div>
+    <div class="panel scroll"><table class="lt stack"><thead><tr><th>Holiday</th><th>From</th><th>To</th><th class="num">Days</th><th>Status</th><th><span class="vh">Edit</span></th></tr></thead><tbody id="htb"></tbody></table></div>
+    <p class="hint">Islamic holidays follow the moon, so their dates are expected until the Civil Service Commission announces them. Edit a holiday when the official dates come out.</p>
+  </section>
+
+  <footer>
+    <span>Version 6 · Data is saved on this device only.</span>
+    <button class="lnk" id="backup" type="button">Save a backup file</button>
+    <label class="lnk" style="display:inline-flex;align-items:center;cursor:pointer">Restore from backup<input type="file" id="restore" accept=".json,application/json" hidden></label>
+  </footer>
+ </div>
+</main>
+
+<style>
+dialog{border:0;border-radius:16px;padding:0;width:min(540px,calc(100% - 24px));max-height:calc(100% - 24px);background:var(--panel);color:var(--ink)}
+dialog::backdrop{background:rgba(3,20,28,.6)}
+dialog form{display:grid;gap:14px;padding:22px}
+dialog h2{font-size:28px}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.msg{font-size:15px;margin:0;min-height:1.4em}
+.msg.warn{color:var(--warn)}
+.dact{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:4px}
+.dact .del{margin-right:auto;color:var(--warn)}
+.danger{background:var(--warn);border-color:var(--warn);color:light-dark(#fff,#1a0505)}
+#toast{position:fixed;left:50%;bottom:max(20px,env(safe-area-inset-bottom,0px));transform:translate(-50%,12px);background:var(--ink);color:var(--bg);padding:10px 12px 10px 16px;border-radius:12px;display:flex;gap:14px;align-items:center;width:max-content;max-width:calc(100% - 32px);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:20;font-size:15px}
+#toast.on{opacity:1;pointer-events:auto;transform:translate(-50%,0)}
+#toast button{background:transparent;border:1px solid currentColor;color:inherit;border-radius:8px;min-height:36px;padding:0 12px;font-weight:600}
+@media print{
+ @page{size:A4 portrait;margin:14mm}
+ body{background:#fff;color:#000}
+ .acts,.qrow,.tabs,[role=tabpanel],footer,.whoh div,#toast,.key{display:none!important}
+ .top{background:#fff;color:#000;padding:0 0 8px}
+ .top p{color:#333}
+ .band{padding:0}
+ .res{display:block}
+ .panel{border:0}
+ .big,.who{padding:0}
+ .pw{max-height:none}
+ .strip .c,.strip i{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+<dialog id="dL">
+  <form id="fL" novalidate>
+    <h2 id="dLt">Add leave</h2>
+    <label class="fld">Doctor<select id="lDoc"></select></label>
+    <div class="row2">
+      <label class="fld">First day of leave<input type="date" id="lFrom"></label>
+      <label class="fld">Last day of leave<input type="date" id="lTo"></label>
+    </div>
+    <label class="fld">Note (optional)<input id="lNote" list="notes" maxlength="80" autocomplete="off" placeholder="Annual, sick, conference"></label>
+    <datalist id="notes"><option value="Annual leave"><option value="Sick leave"><option value="Conference"><option value="Emergency leave"><option value="Maternity leave"><option value="Exam leave"></datalist>
+    <p class="msg" id="lMsg" aria-live="polite"></p>
+    <div class="dact">
+      <button type="button" class="btn del" id="lDel">Delete leave</button>
+      <button type="button" class="btn" data-close>Cancel</button>
+      <button type="submit" class="btn pri" id="lSave">Save leave</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dD">
+  <form id="fD" novalidate>
+    <h2 id="dDt">Add doctor</h2>
+    <label class="fld">Name<input id="dName" maxlength="60" autocomplete="off"></label>
+    <label class="fld">Group<select id="dGroup"></select></label>
+    <label class="fld" id="dNewW" hidden>New group name<input id="dNew" maxlength="40" autocomplete="off"></label>
+    <p class="msg" id="dMsg" aria-live="polite"></p>
+    <div class="dact">
+      <button type="button" class="btn del" id="dDel">Remove doctor</button>
+      <button type="button" class="btn" data-close>Cancel</button>
+      <button type="submit" class="btn pri">Save</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dX">
+  <form id="fX" novalidate>
+    <h2>Remove a doctor</h2>
+    <label class="fld">Doctor<select id="xDoc"></select></label>
+    <p class="msg" id="xMsg" aria-live="polite"></p>
+    <div class="dact">
+      <button type="button" class="btn" data-close>Cancel</button>
+      <button type="submit" class="btn danger" id="xGo">Remove doctor</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dG">
+  <form id="fG" novalidate>
+    <h2 id="dGt">Rename group</h2>
+    <label class="fld">Group name<input id="gName" maxlength="40" autocomplete="off"></label>
+    <p class="msg" id="gMsg" aria-live="polite"></p>
+    <div class="dact">
+      <button type="button" class="btn del" id="gDel">Delete group</button>
+      <button type="button" class="btn" data-close>Cancel</button>
+      <button type="submit" class="btn pri">Save</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dH">
+  <form id="fH" novalidate>
+    <h2 id="dHt">Add holiday</h2>
+    <label class="fld">Holiday name<input id="hName" maxlength="60" autocomplete="off"></label>
+    <div class="row2">
+      <label class="fld">From<input type="date" id="hFrom"></label>
+      <label class="fld">To<input type="date" id="hTo"></label>
+    </div>
+    <label class="chk"><input type="checkbox" id="hExp"> Date not confirmed yet</label>
+    <p class="msg" id="hMsg" aria-live="polite"></p>
+    <div class="dact">
+      <button type="button" class="btn del" id="hDel">Delete holiday</button>
+      <button type="button" class="btn" data-close>Cancel</button>
+      <button type="submit" class="btn pri">Save</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dR">
+  <form id="fR" novalidate>
+    <h2>Restore backup?</h2>
+    <p class="msg" id="rMsg"></p>
+    <div class="dact">
+      <button type="button" class="btn" data-close>Cancel</button>
+      <button type="submit" class="btn pri">Replace my data</button>
+    </div>
+  </form>
+</dialog>
+
+<div id="toast" role="status"><span id="toastT"></span><button type="button" id="toastB" hidden>Undo</button></div>
+
+<script type="application/json" id="seed">{"v":4,"period":{"from":"2026-11-01","to":"2027-12-31"},"groups":["Consultants","Group A","Group B","Group C","Group D","Group E","Other"],"doctors":[{"id":"d1","name":"Ahmed Al Abad","group":"Consultants"},{"id":"d2","name":"Ahmed Tarek","group":"Consultants"},{"id":"d3","name":"Anna BJohn","group":"Consultants"},{"id":"d5","name":"Ebtesam Khudir","group":"Consultants"},{"id":"d6","name":"Azza Tolba","group":"Consultants"},{"id":"d7","name":"Yasmeen Al Naqi","group":"Consultants"},{"id":"d8","name":"Mahmoud Yehia","group":"Group A"},{"id":"d9","name":"Ghada Hussien","group":"Group A"},{"id":"d10","name":"Ahmed Hegazi","group":"Group A"},{"id":"d11","name":"Mohammed Hafez","group":"Group A"},{"id":"d12","name":"Ghada Abdel Kader","group":"Group A"},{"id":"d13","name":"Samer Sabbour","group":"Group A"},{"id":"d14","name":"Fathi Abo El Magd","group":"Group A"},{"id":"d15","name":"Ahmed Azmy","group":"Group A"},{"id":"d16","name":"Mohamed Hosny","group":"Group A"},{"id":"d17","name":"Mohamed Gomaa","group":"Group A"},{"id":"d18","name":"Mohamed Abd Al Raouf","group":"Group A"},{"id":"d19","name":"Ahmed El-Sayed","group":"Group A"},{"id":"d20","name":"Ahmed Taher","group":"Group A"},{"id":"d21","name":"Khaled Samy","group":"Group A"},{"id":"d22","name":"Eslam Madbooly","group":"Group A"},{"id":"d23","name":"Sherif Al Awady","group":"Group A"},{"id":"d24","name":"Ahmed Abdel Haleem","group":"Group B"},{"id":"d25","name":"Mohamed Farag","group":"Group B"},{"id":"d26","name":"Ahmed Samir","group":"Group B"},{"id":"d27","name":"Mariam Samoeel","group":"Group B"},{"id":"d28","name":"Ola Salah","group":"Group B"},{"id":"d29","name":"Moustafa Yacoub","group":"Group B"},{"id":"d30","name":"Omar Fathi","group":"Group B"},{"id":"d31","name":"Ahmed El Tayab","group":"Group C"},{"id":"d32","name":"Mohammed El-Berry","group":"Group C"},{"id":"d33","name":"Mahmoud Ali","group":"Group C"},{"id":"d34","name":"Gehad Moustafa","group":"Group C"},{"id":"d35","name":"Eslam Emara","group":"Group C"},{"id":"d36","name":"Wafaa El Sayed","group":"Group C"},{"id":"d37","name":"Mohamed Maatouk","group":"Group C"},{"id":"d38","name":"Mohamed Rabea","group":"Group D"},{"id":"d39","name":"Bassma Ehab","group":"Group D"},{"id":"d40","name":"Ahmed Mostafa","group":"Group D"},{"id":"d41","name":"Heba Soliman","group":"Group D"},{"id":"d42","name":"Ahmed shahin","group":"Group D"},{"id":"d43","name":"kareem baiomy","group":"Group E"},{"id":"d44","name":"Mostafa ibrahim","group":"Group D"},{"id":"d45","name":"Ibrahim Abdallah","group":"Group D"},{"id":"d46","name":"Shaimaa Sakr","group":"Group E"},{"id":"d47","name":"Eman Elzeiny","group":"Group E"},{"id":"d48","name":"Mohamed Hamdy","group":"Group E"},{"id":"d49","name":"Ola Adly","group":"Group E"},{"id":"d50","name":"Mostafa Sobhy","group":"Group E"},{"id":"d51","name":"Ahmed Abdo","group":"Group E"},{"id":"d52","name":"Rasha Mahmoud","group":"Group E"},{"id":"d53","name":"MONA ALASUMAIE","group":"Other"},{"id":"d54","name":"Parakkal XCyril","group":"Other"}],"leaves":[{"id":"l1","doc":"d8","from":"2026-12-20","to":"2026-12-30","note":""},{"id":"l2","doc":"d9","from":"2026-12-20","to":"2027-01-07","note":""},{"id":"l3","doc":"d11","from":"2026-12-13","to":"2027-01-14","note":""},{"id":"l4","doc":"d13","from":"2027-02-28","to":"2027-03-09","note":""},{"id":"l5","doc":"d14","from":"2027-02-28","to":"2027-03-09","note":""},{"id":"l6","doc":"d18","from":"2027-02-07","to":"2027-02-18","note":""},{"id":"l7","doc":"d21","from":"2026-10-27","to":"2026-11-12","note":""},{"id":"l8","doc":"d23","from":"2026-12-06","to":"2026-12-10","note":""},{"id":"l9","doc":"d24","from":"2027-02-28","to":"2027-03-08","note":""},{"id":"l10","doc":"d25","from":"2026-10-25","to":"2026-11-12","note":""},{"id":"l11","doc":"d26","from":"2026-12-27","to":"2027-01-03","note":""},{"id":"l12","doc":"d27","from":"2027-01-04","to":"2027-01-07","note":""},{"id":"l13","doc":"d30","from":"2026-11-01","to":"2026-12-03","note":""},{"id":"l14","doc":"d31","from":"2027-01-17","to":"2027-01-28","note":""},{"id":"l15","doc":"d33","from":"2027-03-07","to":"2027-03-18","note":""},{"id":"l16","doc":"d36","from":"2027-01-03","to":"2027-01-17","note":""},{"id":"l17","doc":"d37","from":"2027-01-31","to":"2027-02-11","note":""},{"id":"l18","doc":"d38","from":"2027-01-17","to":"2027-02-18","note":""},{"id":"l19","doc":"d39","from":"2027-01-17","to":"2027-02-18","note":""},{"id":"l20","doc":"d41","from":"2027-03-07","to":"2027-03-18","note":""},{"id":"l21","doc":"d48","from":"2026-11-08","to":"2026-12-10","note":""},{"id":"l22","doc":"d50","from":"2027-03-21","to":"2027-04-15","note":""},{"id":"l23","doc":"d52","from":"2026-10-25","to":"2026-11-19","note":""}],"saved":null,"holidays":[{"id":"h1","name":"New Year's Day","from":"2027-01-03","to":"2027-01-03","expected":false},{"id":"h2","name":"Isra and Mi'raj","from":"2027-01-07","to":"2027-01-07","expected":true},{"id":"h3","name":"National Day and Liberation Day","from":"2027-02-25","to":"2027-02-26","expected":false},{"id":"h4","name":"Eid al-Fitr","from":"2027-03-10","to":"2027-03-12","expected":true},{"id":"h5","name":"Arafat Day and Eid al-Adha","from":"2027-05-16","to":"2027-05-19","expected":true},{"id":"h6","name":"Islamic New Year","from":"2027-06-06","to":"2027-06-06","expected":true},{"id":"h7","name":"Prophet's Birthday","from":"2027-08-15","to":"2027-08-15","expected":true},{"id":"h8","name":"Isra and Mi'raj","from":"2027-12-26","to":"2027-12-26","expected":true}]}</script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const KEY='nlt-data-v1',UIKEY='nlt-ui-v1';
+const clone=o=>JSON.parse(JSON.stringify(o));
+const valid=x=>!!(x&&Array.isArray(x.doctors)&&Array.isArray(x.leaves)&&Array.isArray(x.groups)&&x.period&&x.period.from);
+const SEED=JSON.parse($('#seed').textContent);
+let S=null,fromStore=false;
+function migrate(x){
+  if((x.v||1)<2){
+    const map={'Group A':'Group A','Group B':'Group A','Group C':'Group B','Group D':'Group C','Group E':'Group D','Group F':'Group E','Group G':'Group F'};
+    const moves={'omar fathi':'Group B','wafaa el sayed':'Group C','mohamed maatouk':'Group C','ahmed shahin':'Group D','mostafa ibrahim':'Group D'};
+    for(const d of x.doctors){if(map[d.group])d.group=map[d.group];const mv=moves[String(d.name).trim().toLowerCase()];if(mv)d.group=mv}
+    const order=['Consultants','Group A','Group B','Group C','Group D','Group E','Group F'];
+    const mapped=[...new Set(x.groups.map(g=>map[g]||g))];
+    x.groups=[...order.filter(g=>mapped.includes(g)),...mapped.filter(g=>!order.includes(g))];
+    x.v=2}
+  if(x.v<3){
+    for(const d of x.doctors){if(d.group==='Group F')d.group='Group E';if(String(d.name).trim().toLowerCase()==='ibrahim abdallah')d.group='Group D'}
+    x.groups=x.groups.filter(g=>g!=='Group F');if(!x.groups.includes('Group E'))x.groups.splice(Math.max(0,x.groups.indexOf('Group D')+1),0,'Group E');
+    x.v=3}
+  if(x.v<4){const gone=new Set(x.doctors.filter(d=>String(d.name).trim().toLowerCase()==='mahmoud salah').map(d=>d.id));
+    x.doctors=x.doctors.filter(d=>!gone.has(d.id));x.leaves=x.leaves.filter(l=>!gone.has(l.doc));x.v=4}
+  return x}
+try{const x=JSON.parse(localStorage.getItem(KEY)||'null');if(valid(x)){S=migrate(x);fromStore=true}}catch(e){}
+if(!S)S=clone(SEED);
+if(!Array.isArray(S.holidays))S.holidays=clone(SEED.holidays||[]);
+
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const MONL=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const DOW=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const P=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const F=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const add=(s,n)=>{const d=P(s);d.setDate(d.getDate()+n);return F(d)};
+const dd=(a,b)=>Math.round((P(b)-P(a))/864e5);
+const TODAY=F(new Date());
+const fD=s=>{const d=P(s);return d.getDate()+' '+MON[d.getMonth()]};
+const fDY=s=>fD(s)+' '+P(s).getFullYear();
+const fW=s=>DOW[P(s).getDay()]+' '+fD(s);
+const fR=(a,b)=>{if(a===b)return fW(a)+' '+P(a).getFullYear();const A=P(a),B=P(b);if(A.getFullYear()===B.getFullYear()){if(A.getMonth()===B.getMonth())return A.getDate()+'–'+B.getDate()+' '+MON[B.getMonth()]+' '+B.getFullYear();return fD(a)+' – '+fDY(b)}return fDY(a)+' – '+fDY(b)};
+const fRs=(a,b)=>{const A=P(a),B=P(b);if(a===b)return fD(a);if(A.getMonth()===B.getMonth()&&A.getFullYear()===B.getFullYear())return A.getDate()+'–'+B.getDate()+' '+MON[B.getMonth()];return fD(a)+' – '+fD(b)};
+const pl=(n,w,ws)=>n+' '+(n===1?w:(ws||w+'s'));
+const mStart=s=>s.slice(0,8)+'01';
+const mEnd=s=>{const d=P(s);return F(new Date(d.getFullYear(),d.getMonth()+1,0))};
+const mAdd=(s,n)=>{const d=P(s);return F(new Date(d.getFullYear(),d.getMonth()+n,1))};
+const uid=p=>p+Date.now().toString(36).slice(-5)+Math.random().toString(36).slice(2,6);
+const hm=()=>{const d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+
+/* derived data */
+let DM={},HOL=new Set(),HN={},EF=new Map();
+const isWD=s=>{const g=P(s).getDay();return g!==5&&g!==6&&!HOL.has(s)};
+function eff(from,to){let a=add(from,-1),i=0;while(!isWD(a)&&i++<90)a=add(a,-1);let b=add(to,1);i=0;while(!isWD(b)&&i++<90)b=add(b,1);return{from:add(a,1),to:add(b,-1),last:a,back:b}}
+function derive(){
+  DM={};for(const d of S.doctors)DM[d.id]=d;
+  HOL=new Set();HN={};
+  for(const h of S.holidays){let d=h.from,i=0;while(d<=h.to&&i++<60){HOL.add(d);HN[d]=h.name;d=add(d,1)}}
+  EF=new Map();for(const l of S.leaves)EF.set(l.id,eff(l.from,l.to));
+}
+const LV=()=>S.leaves.filter(l=>DM[l.doc]);
+const gi=g=>{const i=S.groups.indexOf(g);return i<0?999:i};
+function countOn(d){const s=new Set();for(const l of LV()){const e=EF.get(l.id);if(e.from<=d&&e.to>=d)s.add(l.doc)}return s.size}
+function awayIn(a,b){return LV().filter(l=>{const e=EF.get(l.id);return e.from<=b&&e.to>=a})}
+
+/* UI state */
+let ui={from:TODAY,to:add(TODAY,6),tab:'plan',pm:null,ps:6,only:false,lq:'',lf:'up'};
+try{Object.assign(ui,JSON.parse(localStorage.getItem(UIKEY)||'{}'))}catch(e){}
+if(![0,3,6].includes(+ui.ps))ui.ps=6;
+try{const s=JSON.parse(sessionStorage.getItem(UIKEY)||'null');if(s){ui.from=s.from;ui.to=s.to}else{ui.from=TODAY;ui.to=add(TODAY,6)}}catch(e){}
+const keepUI=()=>{try{localStorage.setItem(UIKEY,JSON.stringify(ui));sessionStorage.setItem(UIKEY,JSON.stringify({from:ui.from,to:ui.to}))}catch(e){}};
+
+/* saving */
+const status=t=>{$('#status').textContent=t};
+function save(){S.saved=new Date().toISOString();try{localStorage.setItem(KEY,JSON.stringify(S));status('Saved on this device at '+hm())}catch(e){status('Could not save: this browser is blocking storage')}}
+let tT=0;
+function toast(msg,undo){$('#toastT').textContent=msg;const b=$('#toastB');b.hidden=!undo;b.onclick=undo?()=>{undo();}:null;const t=$('#toast');t.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>t.classList.remove('on'),undo?7000:3500)}
+function change(fn,msg,undoable){const before=JSON.stringify(S);fn();save();renderAll();toast(msg,undoable?()=>{S=JSON.parse(before);save();renderAll();toast('Undone')}:null)}
+
+/* presets */
+const PRE=[['today','Today'],['week','This week'],['next7','Next 7 days'],['month','This month'],['nmonth','Next month'],['all','Whole period']];
+function preset(k){const t=TODAY,d=P(t);
+  if(k==='today')return[t,t];
+  if(k==='week'){const s=add(t,-d.getDay());return[s,add(s,6)]}
+  if(k==='next7')return[t,add(t,6)];
+  if(k==='month')return[mStart(t),mEnd(t)];
+  if(k==='nmonth'){const s=mAdd(t,1);return[s,mEnd(s)]}
+  return[S.period.from,S.period.to]}
+$('#presets').innerHTML=PRE.map(([k,t])=>`<button class="chip" type="button" data-p="${k}">${t}</button>`).join('');
+
+/* query result */
+const POS={start:'at the start',during:'during leave',end:'at the end'};
+function holNotes(l){const e=l._e?eff(l.from,l.to):EF.get(l.id),out=[];
+  for(const h of S.holidays.slice().sort((a,b)=>a.from.localeCompare(b.from))){if(h.to<e.from||h.from>e.to)continue;
+    const a=h.from<e.from?e.from:h.from,b=h.to>e.to?e.to:h.to;let pos='during';
+    if(a<l.from)pos='start';else if(b>l.to)pos='end';
+    out.push({name:h.name,when:h.from===h.to?fW(h.from):fRs(h.from,h.to),pos,exp:!!h.expected})}
+  return out}
+const holHTML=l=>{const n=holNotes(l);return n.length?n.map(x=>`<span class="hn">${esc(x.name)}, <span class="nw">${esc(x.when)}</span><span class="pos${x.pos==='during'?' dur':''}">${POS[x.pos]}</span></span>`).join(''):'<span class="nil">No public holiday</span>'};
+const holText=l=>holNotes(l).map(x=>`${x.name} ${x.when} (${POS[x.pos]})`).join('; ');
+let lastWho=[],selDay=null,selKey='',lastPer=[];
+function renderQuery(){
+  const a=ui.from,b=ui.to,N=S.doctors.length,days=dd(a,b)+1;
+  $('#qFrom').value=a;$('#qTo').value=b;
+  for(const c of document.querySelectorAll('[data-p]')){const[x,y]=preset(c.dataset.p);c.setAttribute('aria-pressed',x===a&&y===b)}
+  const ls=awayIn(a,b),docs=new Set(ls.map(l=>l.doc)),n=docs.size;
+  $('#nOff').textContent=n;
+  $('#nOffL').innerHTML=`${n===1?'doctor is':'doctors are'} away during these dates<small>${esc(fR(a,b))} · ${pl(days,'day')}</small><small>${N-n} of ${N} doctors have no leave in these dates</small>`;
+  const per=[];for(let i=0;i<days;i++){const d=add(a,i);per.push([d,countOn(d)])}
+  lastPer=per;
+  let mx=per[0],mn=per[0];for(const p of per){if(p[1]>mx[1])mx=p;if(p[1]<mn[1])mn=p}
+  const st=days>1?[['Busiest day',mx[1]+' away',fW(mx[0])+' · '+(N-mx[1])+' available'],['Quietest day',mn[1]+' away',fW(mn[0])+' · '+(N-mn[1])+' available']]
+    :[['Available',(N-n)+' of '+N,isWD(a)?'Working day':(HOL.has(a)?HN[a]:'Weekend')]];
+  $('#stats').innerHTML=st.map(([t,v,s])=>`<div><dt>${t}</dt><dd>${esc(v)}<small>${esc(s)}</small></dd></div>`).join('');
+  const key=a+'|'+b;if(selKey!==key){selKey=key;selDay=mx[0]}
+  drawCal(a,b,per);
+  $('#gb').innerHTML=S.groups.map(g=>{const tot=S.doctors.filter(d=>d.group===g).length;if(!tot)return'';const off=[...docs].filter(id=>DM[id].group===g).length;return`<div class="g${off?' hot':''}"><b title="${esc(g)}">${esc(g)}</b><em>${off} of ${tot}</em><span class="m"><i style="width:${off/tot*100}%"></i></span></div>`}).join('');
+  const items=ls.slice().sort((x,y)=>gi(DM[x.doc].group)-gi(DM[y.doc].group)||x.from.localeCompare(y.from)||DM[x.doc].name.localeCompare(DM[y.doc].name));
+  lastWho=items;
+  $('#whoR').textContent=fR(a,b);
+  let h='',g=null;
+  for(const l of items){const d=DM[l.doc],e=EF.get(l.id);
+    if(d.group!==g){g=d.group;const k=[...docs].filter(id=>DM[id].group===g).length,tot=S.doctors.filter(x=>x.group===g).length;h+=`<tr class="gr"><td colspan="5">${esc(g)}<span>${k} of ${tot} away</span></td></tr>`}
+    const ld=dd(l.from,l.to)+1;const oa=e.from>a?e.from:a,ob=e.to<b?e.to:b,od=dd(oa,ob)+1;
+    let tags='';
+    if(l.to<a)tags+=`<span class="tg">leave ended ${esc(fW(l.to))}, back ${esc(fW(e.back))}</span>`;
+    else if(l.from>b)tags+=`<span class="tg">leave starts ${esc(fW(l.from))}</span>`;
+    else{if(l.from<a)tags+=`<span class="tg">started before ${esc(fD(a))}</span>`;if(l.to>b)tags+=`<span class="tg">continues after ${esc(fD(b))}</span>`}
+    h+=`<tr data-lv="${esc(l.id)}" tabindex="0"><td class="nm" data-l="Doctor"><b>${esc(d.name)}</b><small>Leave ${esc(fR(l.from,l.to))}${l.note?' · '+esc(l.note):''}</small>${tags}</td><td class="dt" data-l="Last working day">${esc(fW(e.last))}</td><td class="dt" data-l="Back to work">${esc(fW(e.back))}</td><td class="num" data-l="Days">${ld}${tags?`<span class="dsub">${pl(od,'day')} away in these dates</span>`:''}</td><td data-l="Notes">${holHTML(l)}</td></tr>`}
+  $('#whoT').innerHTML=h||`<tr><td colspan="5" class="empty">Nobody is away on these dates. All ${N} doctors are available.</td></tr>`;
+}
+function dayList(d){const ls=LV().filter(l=>{const e=EF.get(l.id);return e.from<=d&&e.to>=d}).sort((x,y)=>gi(DM[x.doc].group)-gi(DM[y.doc].group)||DM[x.doc].name.localeCompare(DM[y.doc].name));
+  const seen=new Set(),out=[];for(const l of ls){if(seen.has(l.doc))continue;seen.add(l.doc);out.push({l,name:DM[l.doc].name,adj:d<l.from||d>l.to})}return out}
+const cap1=w=>w?w.charAt(0).toUpperCase()+w.slice(1):'';
+function shortNames(list){const parts=list.map(x=>String(x.name).trim().split(/\s+/));
+  const mk=(p,k)=>p.length<2?cap1(p[0]):cap1(p[0])+' '+(k>=p[1].length?cap1(p[1]):cap1(p[1].slice(0,k))+'.');
+  const out=parts.map(p=>mk(p,1));
+  for(let k=2;k<6;k++){const dup=out.map((t,i)=>out.filter(x=>x===t).length>1);if(!dup.some(Boolean))break;parts.forEach((p,i)=>{if(dup[i])out[i]=mk(p,k)})}
+  return out}
+function drawCal(a,b,per){
+  const days=per.length,mxv=Math.max(1,...per.map(p=>p[1]));const cnt=d=>per[dd(a,d)][1];
+  const cal=$('#cal');
+  if(days<=70){
+    $('#cap').textContent='Who is away on each day';
+    const s=add(a,-P(a).getDay()),e=add(b,6-P(b).getDay());
+    let h=DOW.map((w,i)=>`<div class="ch${i>4?' we':''}">${w}</div>`).join('');
+    for(let d=s;d<=e;d=add(d,1)){const dt=P(d);const lab=(dt.getDate()===1||d===s||d===a)?dt.getDate()+' '+MON[dt.getMonth()]:String(dt.getDate());
+      if(d<a||d>b){h+=`<div class="cd out"><span class="dn">${esc(lab)}</span></div>`;continue}
+      const list=dayList(d),v=list.length,pct=v?Math.round(30+60*v/mxv):0;
+      const kind=HOL.has(d)?' ho':(!isWD(d)?' we':'');
+      const cls='cd'+kind+(d===selDay?' sel':'')+(d===TODAY?' td':'');
+      h+=`<button type="button" class="${cls}" data-day="${d}" title="${esc(fW(d)+': '+v+' away'+(HN[d]?' · '+HN[d]:''))}"><span class="ctop"><span class="dn">${esc(lab)}</span><span class="cnt${v?'':' z'}" style="--a:${pct}%">${v}</span></span>${HOL.has(d)?`<span class="hl">${esc(HN[d])}</span>`:''}${v?`<span class="nms">${shortNames(list).map((t,i)=>`<span${list[i].adj?' class="adj"':''} title="${esc(list[i].name)}">${esc(t)}</span>`).join('')}</span>`:''}</button>`}
+    cal.className='cal';cal.innerHTML=h;
+    $('#calK').innerHTML='<span><i style="background:var(--panel)"></i>Working day</span><span><i style="background:var(--we)"></i>Weekend (Friday and Saturday)</span><span><i style="background:var(--hol);border-left:3px solid var(--holb)"></i>Public holiday</span><span><i style="background:color-mix(in srgb,var(--lvc) 70%,transparent)"></i>Number of doctors away (darker means more)</span><span><b style="color:var(--onl)">Green name</b>&nbsp;= on leave</span><span><b style="color:var(--adjc);font-style:italic">Orange name</b>&nbsp;= away only because a weekend or holiday is joined to the leave</span><span>Tap a day for full names</span>';
+  }else{
+    $('#cap').textContent='Most doctors away on any one day, week by week';
+    const w1=W1();let w=add(a,-P(a).getDay());const rows=[];
+    while(w<=b){const s2=w<a?a:w,e2=add(w,6)>b?b:add(w,6);let best=s2,bv=-1;for(let d=s2;d<=e2;d=add(d,1)){const v=cnt(d);if(v>bv){bv=v;best=d}}rows.push({w,s:s2,e:e2,v:bv,best});w=add(w,7)}
+    cal.className='wks';
+    cal.innerHTML=rows.map(r=>{const k=dd(w1,r.w)/7+1;return`<button type="button" class="wr${r.best===selDay?' sel':''}" data-day="${r.best}"><span class="wn">${k>=1?'Wk '+k:''}</span><span class="wd2">${esc(fRs(r.s,r.e))}</span><span class="wb"><i style="width:${r.v/mxv*100}%"></i></span><b>${r.v}</b></button>`}).join('');
+    $('#calK').textContent='Each row is one week, Sunday to Saturday. The number is the most doctors away on any day of that week. Tap a week to see who is away on its busiest day. Choose 10 weeks or fewer to see names day by day.';
+  }
+  drawDay();
+}
+function drawDay(){const d=selDay,el=$('#calD');if(!d||d<ui.from||d>ui.to){el.innerHTML='';return}
+  const ls=LV().filter(l=>{const e=EF.get(l.id);return e.from<=d&&e.to>=d}).sort((x,y)=>gi(DM[x.doc].group)-gi(DM[y.doc].group)||DM[x.doc].name.localeCompare(DM[y.doc].name));
+  const n=new Set(ls.map(l=>l.doc)).size;
+  const kind=x=>HOL.has(x)?'holiday':'weekend';
+  el.innerHTML=`<p><b>${esc(fW(d))} ${P(d).getFullYear()}</b>${HN[d]?' · '+esc(HN[d]):''} · ${n} away, ${S.doctors.length-n} available</p>`+(ls.length?`<div class="dl">${ls.map(l=>{const dc=DM[l.doc],e=EF.get(l.id);const why=d<l.from?kind(d)+' before leave':d>l.to?kind(d)+' after leave':'on leave';return`<button type="button" class="nmc" data-lv="${esc(l.id)}"><b style="color:${why==='on leave'?'var(--onl)':'var(--adjc)'}">${esc(dc.name)}</b> <span>${esc(dc.group)} · ${why} · back ${esc(fW(e.back))}</span></button>`}).join('')}</div>`:'<p class="nil">Nobody is away on this day.</p>')}
+
+/* planner */
+function months(){const o=[];let m=mStart(S.period.from);const e=S.period.to;while(m<=e){o.push(m);m=mAdd(m,1)}return o}
+function planWin(){const ms=months();if(!ui.pm||!ms.includes(ui.pm))ui.pm=ms.includes(mStart(ui.from))?mStart(ui.from):ms[0];
+  if(+ui.ps===0)return[ms[0],mEnd(ms[ms.length-1])];return[ui.pm,mEnd(mAdd(ui.pm,+ui.ps-1))]}
+const W1=()=>add(S.period.from,-P(S.period.from).getDay());
+function allWeeks(){const o=[];let w=W1();while(w<=S.period.to){o.push(w);w=add(w,7)}return o}
+let scrolledOnce=false;
+function renderPlan(){
+  const ms=months();const[ws,we]=planWin();
+  $('#pMonth').innerHTML=ms.map(m=>`<option value="${m}">${MONL[P(m).getMonth()]} ${P(m).getFullYear()}</option>`).join('');
+  $('#pMonth').value=ui.pm;$('#pMonth').disabled=+ui.ps===0;$('#pPrev').disabled=+ui.ps===0||ui.pm===ms[0];$('#pNext').disabled=+ui.ps===0||ui.pm===ms[ms.length-1];
+  for(const c of document.querySelectorAll('[data-ps]'))c.setAttribute('aria-pressed',+c.dataset.ps===+ui.ps);
+  $('#pOnly').checked=!!ui.only;
+  const AW=allWeeks(),w1=AW[0];
+  const weeks=AW.filter(w=>w>=ws&&w<=we);
+  const wn=w=>dd(w1,w)/7+1;
+  const mon=[];for(const w of weeks){const k=w.slice(0,7);if(!mon.length||mon[mon.length-1].k!==k)mon.push({k,w,n:1});else mon[mon.length-1].n++}
+  const curW=add(TODAY,-P(TODAY).getDay());
+  const hw=w=>{const hs=[];for(let i=0;i<7;i++){const d=add(w,i);if(HOL.has(d))hs.push(HN[d]+' '+fW(d))}return hs};
+  const qw=w=>w<=ui.to&&add(w,6)>=ui.from;
+  let h=`<thead><tr class="r1"><th class="sn" rowspan="3">Doctor</th><th class="st" rowspan="3" title="Weeks with leave in the whole period">Total weeks</th>${mon.map((m,i)=>`<th class="mo${i%2?' alt':''}" colspan="${m.n}">${MONL[P(m.w).getMonth()]} ${P(m.w).getFullYear()}</th>`).join('')}</tr>`;
+  h+=`<tr class="r2">${weeks.map(w=>`<th class="wk${w===curW?' tw':''}"${w===curW?' title="This week"':''}>Wk ${wn(w)}</th>`).join('')}</tr>`;
+  h+=`<tr class="r3">${weeks.map(w=>{const hs=hw(w);const t=`${fW(w)} to ${fW(add(w,6))}`+(hs.length?' · '+hs.join(', '):'');return`<th class="wd${hs.length?' hw':''}${qw(w)?' qw':''}" title="${esc(t)}">${esc(fD(w))}</th>`}).join('')}</tr></thead><tbody>`;
+  const lvOf=id=>S.leaves.filter(l=>l.doc===id);
+  const totW=id=>{const ls=lvOf(id);return AW.filter(w=>ls.some(l=>l.from<=add(w,6)&&l.to>=w)).length};
+  let rows=0;
+  for(const g of S.groups){let ds=S.doctors.filter(d=>d.group===g);
+    if(ui.only)ds=ds.filter(d=>lvOf(d.id).some(l=>{const e=EF.get(l.id);return e.from<=add(weeks[weeks.length-1],6)&&e.to>=weeks[0]}));
+    if(!ds.length)continue;
+    h+=`<tr class="gr"><th class="sn" colspan="2">${esc(g)}<span>${pl(ds.length,'doctor')}</span></th><td colspan="${weeks.length}"></td></tr>`;
+    for(const d of ds){rows++;const ls=lvOf(d.id);
+      h+=`<tr><th class="sn"><button type="button" data-dc="${esc(d.id)}" title="${esc(d.name)}">${esc(d.name)}</button></th><td class="st">${totW(d.id)||''}</td>`;
+      h+=weeks.map(w=>{const we7=add(w,6);const L=ls.find(l=>l.from<=we7&&l.to>=w);
+        const cls=['c'];if(w===curW)cls.push('now');
+        if(L){cls.push('L');const e=EF.get(L.id);return`<td class="${cls.join(' ')}" data-lv="${esc(L.id)}" title="${esc(d.name+': leave '+fR(L.from,L.to)+'. Last working day '+fW(e.last)+', back '+fW(e.back))}">L</td>`}
+        const pe=ls.find(l=>{const e=EF.get(l.id);return e.from<=we7&&e.to>=w});
+        if(pe){cls.push('p');const e=EF.get(pe.id);return`<td class="${cls.join(' ')}" data-lv="${esc(pe.id)}" title="${esc(d.name+': away (weekend or holiday next to leave '+fRs(pe.from,pe.to)+'), back '+fW(e.back))}"></td>`}
+        return`<td class="${cls.join(' ')}" data-tk="${esc(d.id)}" data-w="${w}"></td>`}).join('')+'</tr>'}}
+  if(!rows)h+=`<tr><td class="empty" colspan="${weeks.length+2}">No leave in these months.</td></tr>`;
+  $('#plan').innerHTML=h+'</tbody>';
+  if(!scrolledOnce&&+ui.ps===0){const c=$('#plan .wk.tw');const pw=$('#pw');if(c&&pw.clientWidth){pw.scrollLeft=Math.max(0,c.offsetLeft-246-54*2);scrolledOnce=true}}
+}
+
+/* all leaves */
+function leaveRows(){const q=ui.lq.trim().toLowerCase();
+  return LV().filter(l=>{const e=EF.get(l.id);if(ui.lf==='up'&&e.to<TODAY)return false;if(ui.lf==='past'&&e.to>=TODAY)return false;
+    if(!q)return true;const d=DM[l.doc];return(d.name+' '+d.group+' '+(l.note||'')).toLowerCase().includes(q)})
+  .sort((x,y)=>x.from.localeCompare(y.from)||DM[x.doc].name.localeCompare(DM[y.doc].name))}
+function renderList(){
+  $('#lq').value=ui.lq;$('#lf').value=ui.lf;
+  const rows=leaveRows();const tot=rows.reduce((s,l)=>s+dd(l.from,l.to)+1,0);
+  $('#lsum').textContent=`${pl(rows.length,'leave')} · ${pl(tot,'leave day')}`;
+  $('#ltb').innerHTML=rows.map(l=>{const d=DM[l.doc],e=EF.get(l.id);const cl=e.to<TODAY?'past':(e.from<=TODAY?'now':'');
+    return`<tr class="${cl}"><td data-l="Doctor"><b>${esc(d.name)}</b></td><td data-l="Group">${esc(d.group)}</td><td class="dt" data-l="From">${esc(fW(l.from))} ${P(l.from).getFullYear()}</td><td class="dt" data-l="To">${esc(fW(l.to))} ${P(l.to).getFullYear()}</td><td class="num" data-l="Days">${dd(l.from,l.to)+1}</td><td class="dt" data-l="Last working day">${esc(fW(e.last))}</td><td class="dt" data-l="Back to work">${esc(fW(e.back))}</td><td data-l="Note">${l.note?`<span class="hn">${esc(l.note)}</span>`:''}${holNotes(l).length?holHTML(l):''}</td><td data-l=""><button class="lnk" type="button" data-lv="${esc(l.id)}">Edit</button></td></tr>`}).join('')||`<tr><td colspan="9" class="empty">No leaves match.</td></tr>`;
+}
+
+/* doctors */
+function renderDocs(){
+  $('#dsum').textContent=`${pl(S.doctors.length,'doctor')} in ${pl(S.groups.length,'group')}`;
+  $('#dg').innerHTML=S.groups.map((g,i)=>{const ds=S.doctors.filter(d=>d.group===g);
+    return`<div class="panel gc"><header><h3>${esc(g)}<small>${ds.length}</small></h3><button class="lnk" type="button" data-gi="${i}">Rename</button></header><ul>${ds.map(d=>{
+      const ls=S.leaves.filter(l=>l.doc===d.id).sort((x,y)=>x.from.localeCompare(y.from));
+      const cur=ls.find(l=>{const e=EF.get(l.id);return e.from<=TODAY&&e.to>=TODAY});const nx=ls.find(l=>EF.get(l.id).from>TODAY);
+      const st=cur?`<span class="st on">Away, back ${esc(fW(EF.get(cur.id).back))}</span>`:nx?`<span class="st">Next leave ${esc(fD(nx.from))}</span>`:'<span class="st">No leave planned</span>';
+      return`<li class="dr"><button type="button" data-dc="${esc(d.id)}"><span>${esc(d.name)}</span>${st}</button><button type="button" class="rm" data-rm="${esc(d.id)}" aria-label="Remove ${esc(d.name)}">Remove</button></li>`}).join('')||'<li class="none">No doctors yet</li>'}</ul><button class="lnk" type="button" data-addg="${i}">Add doctor here</button></div>`}).join('');
+}
+
+/* holidays */
+function renderHols(){
+  const hs=S.holidays.slice().sort((a,b)=>a.from.localeCompare(b.from));
+  $('#hsum').textContent=pl(hs.length,'holiday');
+  $('#htb').innerHTML=hs.map(h=>`<tr class="${h.to<TODAY?'past':''}"><td data-l="Holiday"><b>${esc(h.name)}</b></td><td class="dt" data-l="From">${esc(fW(h.from))} ${P(h.from).getFullYear()}</td><td class="dt" data-l="To">${esc(fW(h.to))} ${P(h.to).getFullYear()}</td><td class="num" data-l="Days">${dd(h.from,h.to)+1}</td><td data-l="Status">${h.expected?'<span class="tag">Expected</span>':'Confirmed'}</td><td data-l=""><button class="lnk" type="button" data-hd="${esc(h.id)}">Edit</button></td></tr>`).join('')||`<tr><td colspan="6" class="empty">No holidays added.</td></tr>`;
+}
+
+function renderTabs(){for(const b of document.querySelectorAll('[data-tab]'))b.setAttribute('aria-selected',b.dataset.tab===ui.tab);
+  for(const t of['plan','list','docs','hols'])$('#t-'+t).hidden=ui.tab!==t}
+function renderAll(){derive();
+  const p=S.period;$('#sub').textContent=`${MONL[P(p.from).getMonth()]} ${P(p.from).getFullYear()} to ${MONL[P(p.to).getMonth()]} ${P(p.to).getFullYear()} · ${pl(S.doctors.length,'doctor')} · ${pl(LV().length,'leave')}`;
+  renderQuery();renderTabs();renderPlan();renderList();renderDocs();renderHols()}
+
+/* dialogs */
+const openD=d=>{try{d.showModal()}catch(e){d.setAttribute('open','')}};
+const closeD=d=>{try{d.close()}catch(e){d.removeAttribute('open')}};
+function docOptions(val,blank){return(blank?'<option value="">Choose a doctor</option>':'')+S.groups.map(g=>{const ds=S.doctors.filter(d=>d.group===g);return ds.length?`<optgroup label="${esc(g)}">${ds.map(d=>`<option value="${esc(d.id)}"${d.id===val?' selected':''}>${esc(d.name)}</option>`).join('')}</optgroup>`:''}).join('')}
+
+let eL=null;
+function openLeave(id,pre){eL=id?S.leaves.find(l=>l.id===id)||null:null;pre=pre||{};
+  $('#dLt').textContent=eL?'Edit leave':'Add leave';
+  $('#lDoc').innerHTML=docOptions(eL?eL.doc:pre.doc||'',!eL&&!pre.doc);
+  $('#lFrom').value=eL?eL.from:(pre.from||ui.from);$('#lTo').value=eL?eL.to:(pre.to||pre.from||ui.to);
+  $('#lNote').value=eL?eL.note||'':'';$('#lDel').hidden=!eL;checkLeave();openD($('#dL'))}
+function checkLeave(){const doc=$('#lDoc').value,a=$('#lFrom').value,b=$('#lTo').value,m=$('#lMsg');let t='',warn=false,ok=true;
+  if(!a||!b){t='Choose the first and last day of the leave.';ok=false}
+  else if(b<a){t='The last day is before the first day.';warn=true;ok=false}
+  else{const e=eff(a,b),n=dd(a,b)+1,aw=dd(e.from,e.to)+1;
+    t=`${pl(n,'day')} of leave. Last working day ${fW(e.last)}, back to work ${fW(e.back)}`+(aw>n?` (away ${aw} days counting weekend and holidays).`:'.');
+    if(doc&&DM[doc]){const d=DM[doc];
+      const same=S.leaves.filter(l=>l.doc===doc&&l!==eL&&l.from<=b&&l.to>=a);if(same.length){t+=` This overlaps their leave ${fRs(same[0].from,same[0].to)}.`;warn=true}
+      let mx=0,mg=0;for(let x=e.from,i=0;x<=e.to&&i<400;x=add(x,1),i++){const s=new Set(),sg=new Set();for(const l of LV()){if(l===eL||l.doc===doc)continue;const f=EF.get(l.id);if(f.from<=x&&f.to>=x){s.add(l.doc);if(DM[l.doc].group===d.group)sg.add(l.doc)}}mx=Math.max(mx,s.size);mg=Math.max(mg,sg.size)}
+      if(mx){t+=` Up to ${mx} other ${mx===1?'doctor':'doctors'} away on the same days${mg?`, including ${mg} from ${d.group}`:''}.`;if(mg)warn=true}}}
+  if(ok){const hs=holText({id:'_',from:a,to:b,_e:1});if(hs)t+=' Public holidays: '+hs+'.'}
+  m.textContent=t;m.className='msg'+(warn?' warn':'');$('#lSave').disabled=!ok}
+for(const id of['#lDoc','#lFrom','#lTo'])$(id).addEventListener('input',checkLeave);
+$('#lFrom').addEventListener('change',()=>{const a=$('#lFrom').value,b=$('#lTo').value;if(a&&(!b||b<a))$('#lTo').value=a;checkLeave()});
+$('#fL').addEventListener('submit',e=>{e.preventDefault();const doc=$('#lDoc').value,a=$('#lFrom').value,b=$('#lTo').value,note=$('#lNote').value.trim();
+  if(!doc||!DM[doc]){$('#lMsg').textContent='Choose a doctor.';$('#lMsg').className='msg warn';return}
+  if(!a||!b||b<a)return;const name=DM[doc].name;closeD($('#dL'));
+  if(eL){const id=eL.id;change(()=>{Object.assign(S.leaves.find(x=>x.id===id),{doc,from:a,to:b,note})},'Leave updated for '+name,true)}
+  else change(()=>S.leaves.push({id:uid('l'),doc,from:a,to:b,note}),'Leave added for '+name,true)});
+$('#lDel').addEventListener('click',()=>{if(!eL)return;const id=eL.id,name=(DM[eL.doc]||{}).name||'';closeD($('#dL'));change(()=>{S.leaves=S.leaves.filter(l=>l.id!==id)},'Leave deleted for '+name,true)});
+
+let eD=null;
+function groupOptions(val){return S.groups.map(g=>`<option${g===val?' selected':''}>${esc(g)}</option>`).join('')+'<option value="__new">New group…</option>'}
+function openDoc(id,group){eD=id?DM[id]||null:null;
+  $('#dDt').textContent=eD?'Edit doctor':'Add doctor';$('#dName').value=eD?eD.name:'';
+  $('#dGroup').innerHTML=groupOptions(eD?eD.group:(group||S.groups[0]));$('#dNewW').hidden=true;$('#dNew').value='';
+  const del=$('#dDel');del.hidden=!eD;del.dataset.armed='';del.textContent='Remove doctor';
+  const n=eD?S.leaves.filter(l=>l.doc===eD.id).length:0;$('#dMsg').textContent=eD?pl(n,'leave')+' recorded for this doctor.':'';$('#dMsg').className='msg';
+  openD($('#dD'));if(!eD)setTimeout(()=>$('#dName').focus(),50)}
+$('#dGroup').addEventListener('change',()=>{$('#dNewW').hidden=$('#dGroup').value!=='__new';if(!$('#dNewW').hidden)$('#dNew').focus()});
+$('#fD').addEventListener('submit',e=>{e.preventDefault();const name=$('#dName').value.trim().replace(/\s+/g,' ');const m=$('#dMsg');m.className='msg warn';
+  if(!name){m.textContent='Type the doctor’s name.';return}
+  if(S.doctors.some(d=>d!==eD&&d.name.toLowerCase()===name.toLowerCase())){m.textContent='There is already a doctor with this name.';return}
+  let g=$('#dGroup').value;if(g==='__new'){g=$('#dNew').value.trim();if(!g){m.textContent='Type the new group name.';return}const ex=S.groups.find(x=>x.toLowerCase()===g.toLowerCase());if(ex)g=ex}
+  const id=eD&&eD.id;closeD($('#dD'));
+  change(()=>{if(!S.groups.includes(g))S.groups.push(g);if(id){const d=S.doctors.find(x=>x.id===id);d.name=name;d.group=g}else S.doctors.push({id:uid('d'),name,group:g})},(id?'Saved ':'Added ')+name,true)});
+$('#dDel').addEventListener('click',()=>{if(!eD)return;const b=$('#dDel'),id=eD.id,name=eD.name,n=S.leaves.filter(l=>l.doc===id).length;
+  if(!b.dataset.armed){b.dataset.armed='1';b.textContent=n?`Tap again to remove with ${pl(n,'leave')}`:'Tap again to remove';return}
+  closeD($('#dD'));change(()=>{S.doctors=S.doctors.filter(d=>d.id!==id);S.leaves=S.leaves.filter(l=>l.doc!==id)},'Removed '+name,true)});
+
+function openRemove(id){$('#xDoc').innerHTML=docOptions(id||'',!id);xCheck();openD($('#dX'))}
+function xCheck(){const id=$('#xDoc').value,m=$('#xMsg');if(!id||!DM[id]){m.textContent='Choose the doctor to remove.';m.className='msg';$('#xGo').disabled=true;return}
+  const d=DM[id],n=S.leaves.filter(l=>l.doc===id).length;$('#xGo').disabled=false;
+  m.textContent=`${d.name} (${d.group}) ${n?`has ${pl(n,'leave')} recorded. ${n===1?'It':'They'} will be deleted too.`:'has no leave recorded.'} You can undo straight after.`;m.className='msg'+(n?' warn':'')}
+$('#xDoc').addEventListener('change',xCheck);
+$('#fX').addEventListener('submit',e=>{e.preventDefault();const id=$('#xDoc').value;if(!id||!DM[id])return;const name=DM[id].name;closeD($('#dX'));
+  change(()=>{S.doctors=S.doctors.filter(d=>d.id!==id);S.leaves=S.leaves.filter(l=>l.doc!==id)},'Removed '+name,true)});
+$('#rmDoc').addEventListener('click',()=>openRemove(null));
+let eG=null;
+function openGroup(i){eG=i==null?null:S.groups[i];
+  $('#dGt').textContent=eG==null?'Add group':'Rename group';$('#gName').value=eG||'';
+  const has=eG!=null&&S.doctors.some(d=>d.group===eG);$('#gDel').hidden=eG==null||has;
+  $('#gMsg').textContent=has?'To delete this group, move or remove its doctors first.':'';$('#gMsg').className='msg';openD($('#dG'))}
+$('#fG').addEventListener('submit',e=>{e.preventDefault();const nm=$('#gName').value.trim().replace(/\s+/g,' ');const m=$('#gMsg');m.className='msg warn';
+  if(!nm){m.textContent='Type a group name.';return}
+  if(S.groups.some(g=>g!==eG&&g.toLowerCase()===nm.toLowerCase())){m.textContent='That group already exists.';return}
+  const old=eG;closeD($('#dG'));
+  change(()=>{if(old!=null){S.groups[S.groups.indexOf(old)]=nm;for(const d of S.doctors)if(d.group===old)d.group=nm}else S.groups.push(nm)},old!=null?'Group renamed':'Group added',true)});
+$('#gDel').addEventListener('click',()=>{const old=eG;closeD($('#dG'));change(()=>{S.groups=S.groups.filter(g=>g!==old)},'Group deleted',true)});
+
+let eH=null;
+function openHol(id){eH=id?S.holidays.find(h=>h.id===id)||null:null;
+  $('#dHt').textContent=eH?'Edit holiday':'Add holiday';$('#hName').value=eH?eH.name:'';
+  $('#hFrom').value=eH?eH.from:'';$('#hTo').value=eH?eH.to:'';$('#hExp').checked=eH?!!eH.expected:false;
+  $('#hDel').hidden=!eH;$('#hMsg').textContent='';openD($('#dH'))}
+$('#hFrom').addEventListener('change',()=>{const a=$('#hFrom').value,b=$('#hTo').value;if(a&&(!b||b<a))$('#hTo').value=a});
+$('#fH').addEventListener('submit',e=>{e.preventDefault();const name=$('#hName').value.trim(),a=$('#hFrom').value,b=$('#hTo').value,ex=$('#hExp').checked;const m=$('#hMsg');m.className='msg warn';
+  if(!name){m.textContent='Type the holiday name.';return}if(!a||!b){m.textContent='Choose the dates.';return}if(b<a){m.textContent='The end date is before the start date.';return}
+  const id=eH&&eH.id;closeD($('#dH'));
+  change(()=>{if(id)Object.assign(S.holidays.find(h=>h.id===id),{name,from:a,to:b,expected:ex});else S.holidays.push({id:uid('h'),name,from:a,to:b,expected:ex})},id?'Holiday updated':'Holiday added',true)});
+$('#hDel').addEventListener('click',()=>{if(!eH)return;const id=eH.id;closeD($('#dH'));change(()=>{S.holidays=S.holidays.filter(h=>h.id!==id)},'Holiday deleted',true)});
+
+/* exports */
+function fileOut(name,text,type){const blob=new Blob([text],{type});
+  if(navigator.standalone&&navigator.canShare){const f=new File([blob],name,{type});if(navigator.canShare({files:[f]})){navigator.share({files:[f]}).catch(()=>{});return}}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
+function rowsOut(){return leaveRows().map(l=>{const d=DM[l.doc],e=EF.get(l.id);return[d.name,d.group,l.from,l.to,String(dd(l.from,l.to)+1),e.last,e.back,l.note||'']})}
+const HEAD=['Doctor','Group','From','To','Days','Last working day','Back to work','Note'];
+async function copyText(t,ok){try{await navigator.clipboard.writeText(t);toast(ok)}catch(e){toast('Copying is blocked in this browser')}}
+$('#copyX').addEventListener('click',()=>copyText([HEAD,...rowsOut()].map(r=>r.map(c=>c.replace(/[\t\n]/g,' ')).join('\t')).join('\n'),'Copied. Paste it into Excel.'));
+$('#dlCsv').addEventListener('click',()=>{const q=c=>/[",\n]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c;fileOut('Neonatal leaves '+TODAY+'.csv','﻿'+[HEAD,...rowsOut()].map(r=>r.map(q).join(',')).join('\r\n'),'text/csv')});
+$('#copyList').addEventListener('click',()=>{const a=ui.from,b=ui.to;const n=new Set(lastWho.map(l=>l.doc)).size;let t=`Doctors away ${fR(a,b)}: ${n} of ${S.doctors.length}\n`,g=null;
+  for(const l of lastWho){const d=DM[l.doc],e=EF.get(l.id),hs=holText(l);if(d.group!==g){g=d.group;t+=`\n${g}\n`}t+=`- ${d.name}: leave ${fRs(l.from,l.to)} (${pl(dd(l.from,l.to)+1,'day')}), last working day ${fW(e.last)}, back ${fW(e.back)}${hs?'. Holidays: '+hs:''}\n`}copyText(t.trim(),'List copied')});
+$('#printList').addEventListener('click',()=>{try{window.print()}catch(e){toast('Printing is not available here')}});
+$('#backup').addEventListener('click',()=>{fileOut('Neonatal leaves backup '+TODAY+'.json',JSON.stringify(S,null,1),'application/json');toast('Backup file created')});
+let pendingR=null;
+$('#restore').addEventListener('change',async e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
+  try{const x=JSON.parse(await f.text());if(!valid(x))throw 0;if(!Array.isArray(x.holidays))x.holidays=[];pendingR=migrate(x);
+    $('#rMsg').textContent=`This backup has ${pl(x.doctors.length,'doctor')} and ${pl(x.leaves.length,'leave')}${x.saved?', saved '+fDY(F(new Date(x.saved))):''}. It will replace what is on this device now. You can undo straight after.`;openD($('#dR'))}
+  catch(err){toast('That file is not a leaves backup')}});
+$('#fR').addEventListener('submit',e=>{e.preventDefault();closeD($('#dR'));if(!pendingR)return;const x=pendingR;pendingR=null;change(()=>{S=x},'Backup restored',true)});
+
+/* events */
+document.addEventListener('click',e=>{const t=e.target.closest('button,[data-tk],[data-lv],[data-day]');if(!t)return;
+  if(t.matches('[data-close]')){closeD(t.closest('dialog'));return}
+  if(t.dataset.day){selDay=t.dataset.day;for(const x of document.querySelectorAll('#cal [data-day]'))x.classList.toggle('sel',x.dataset.day===selDay);drawDay();return}
+  if(t.dataset.lv){openLeave(t.dataset.lv);return}
+  if(t.dataset.dc){openDoc(t.dataset.dc);return}
+  if(t.dataset.rm){openRemove(t.dataset.rm);return}
+  if(t.dataset.addg!=null){openDoc(null,S.groups[+t.dataset.addg]);return}
+  if(t.dataset.gi!=null){openGroup(+t.dataset.gi);return}
+  if(t.dataset.hd){openHol(t.dataset.hd);return}
+  if(t.dataset.p){[ui.from,ui.to]=preset(t.dataset.p);followPlan();keepUI();renderQuery();renderPlan();return}
+  if(t.dataset.tab){ui.tab=t.dataset.tab;keepUI();renderTabs();return}
+  if(t.dataset.ps!=null){ui.ps=+t.dataset.ps;keepUI();renderPlan();return}
+  if(t.dataset.tk){openLeave(null,{doc:t.dataset.tk,from:t.dataset.w,to:add(t.dataset.w,4)})}});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches&&e.target.matches('tr[data-lv]'))openLeave(e.target.dataset.lv)});
+function followPlan(){const[ws,we]=planWin();if(+ui.ps!==0&&(ui.from<ws||ui.from>we)){const ms=months();const m=mStart(ui.from);if(ms.includes(m))ui.pm=m}}
+function setQ(){let a=$('#qFrom').value,b=$('#qTo').value;if(!a||!b)return;if(b<a)[a,b]=[b,a];ui.from=a;ui.to=b;followPlan();keepUI();renderQuery();renderPlan()}
+$('#qFrom').addEventListener('change',()=>{const a=$('#qFrom').value;if(!a)return;if(a>ui.to)$('#qTo').value=add(a,dd(ui.from,ui.to));setQ()});
+$('#qTo').addEventListener('change',()=>{const b=$('#qTo').value;if(!b)return;if(b<ui.from)$('#qFrom').value=b;setQ()});
+$('#addLeave').addEventListener('click',()=>openLeave(null));
+$('#addDoc').addEventListener('click',()=>openDoc(null));$('#addDoc2').addEventListener('click',()=>openDoc(null));
+$('#addGroup').addEventListener('click',()=>openGroup(null));$('#addHol').addEventListener('click',()=>openHol(null));
+$('#pMonth').addEventListener('change',()=>{ui.pm=$('#pMonth').value;keepUI();renderPlan()});
+$('#pPrev').addEventListener('click',()=>{const ms=months(),i=ms.indexOf(ui.pm);if(i>0){ui.pm=ms[i-1];keepUI();renderPlan()}});
+$('#pNext').addEventListener('click',()=>{const ms=months(),i=ms.indexOf(ui.pm);if(i<ms.length-1){ui.pm=ms[i+1];keepUI();renderPlan()}});
+$('#pOnly').addEventListener('change',()=>{ui.only=$('#pOnly').checked;keepUI();renderPlan()});
+$('#lq').addEventListener('input',()=>{ui.lq=$('#lq').value;renderList()});
+$('#lf').addEventListener('change',()=>{ui.lf=$('#lf').value;keepUI();renderList()});
+
+renderAll();
+status(fromStore&&S.saved?'Saved on this device':'Loaded from your Excel file');
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
