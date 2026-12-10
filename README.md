@@ -1,4 +1,4 @@
-# Neonatal Department Leaves Tracker (version 8)
+# Neonatal Department Leaves Tracker (version 15)
 
 Pick any dates and the app shows how many doctors are away, who they are, and how many are away on each day. It covers November 2026 to December 2027 and starts with the 54 doctors and 23 leaves from the Excel planner.
 
@@ -49,6 +49,43 @@ The **Holidays** tab lists Kuwait public holidays for the period. The Islamic on
 
 Data already saved on a device is regrouped this way the first time the new version opens.
 
+## What changed in version 15
+
+- In every table, all headings (including Days and Notes) and all cells sit in the middle; only doctor and holiday names stay left-aligned.
+
+## What changed in version 14
+
+- **Print** (in "Who is away") prints one clean A4 portrait page: title, dates, how many are away, the print date and the table with lines. The calendar and buttons are left out.
+
+## What changed in version 13
+
+- "Who is away" now has exactly the same columns and look as "All leaves": Start (official, actual), Return (official, actual), Days, Notes.
+
+## What changed in version 12
+
+- Table text sits in the middle of each cell; dates and days are centred.
+
+## What changed in version 11
+
+- Tables (Who is away, All leaves, Holidays) have lines around every cell and a dark header row, like the Excel sheet.
+
+## What changed in version 10
+
+- **Official** dates are exactly the dates entered for each leave (start and return).
+- **Actual start** = the last working day before the leave (leave starting Sunday → Thursday).
+- **Actual return** = the first working day after the official return (Thursday → Sunday; later if a public holiday is in between).
+- Dates in colour have a weekend or public holiday in between.
+
+## What changed in version 9
+
+- **Who is away** is a plain table: Doctor, Leave starts (official), Return (official), Days, Return (actual), Notes.
+- **All leaves** has no group column and shows Leave starts (official / actual), Return to work (official / actual), Days and Notes. Dates in colour are where actual and official differ.
+  - Official = the dates written on the leave; official return = the day after the last day of leave.
+  - Actual start = the first day away, counting a weekend or public holiday just before the leave.
+  - Actual return = the first working day back.
+- The list of names under the calendar is gone (the names are already in the day boxes and the table).
+- The Planner no longer shows light green boxes for weekends next to a leave.
+
 ## What changed in version 8
 
 - New app icon: a NICU bedside monitor with a heartbeat line, a date and a row of days with leave days in green.
@@ -81,4 +118,4 @@ Data already saved on a device is regrouped this way the first time the new vers
 
 ## Updating the app later
 
-Upload the new `index.html` over the old one. In `sw.js`, change `VERSION = 'leaves-v8'` to `'leaves-v9'` (and so on), and upload that too, so devices pick up the new version. Data saved on each device is kept.
+Upload the new `index.html` over the old one. In `sw.js`, change `VERSION = 'leaves-v15'` to `'leaves-v16'` (and so on), and upload that too, so devices pick up the new version. Data saved on each device is kept.

@@ -104,7 +104,7 @@ main{padding-top:20px;padding-bottom:40px}
 .cd{min-height:58px;border:1px solid var(--line);border-radius:7px;background:var(--panel);padding:3px 5px 4px;display:flex;flex-direction:column;align-items:stretch;gap:2px;text-align:left;color:var(--ink)}
 .cd.we{background:var(--we)}
 .cd.ho{background:var(--hol)}
-button.cd:hover{border-color:var(--acc)}
+
 .cd .ctop{display:flex;justify-content:space-between;align-items:center;gap:4px;flex-wrap:wrap}
 .cd .dn{font-size:13px;font-weight:600;white-space:nowrap}
 .cd .cnt{font-size:12px;font-weight:700;white-space:nowrap;min-width:20px;text-align:center;padding:0 6px;line-height:18px;border-radius:999px;background:color-mix(in srgb,var(--lvc) var(--a,0%),transparent)}
@@ -120,7 +120,7 @@ button.cd:hover{border-color:var(--acc)}
 @media(max-width:600px){.cd{min-height:44px;padding:3px}.cd .nms,.cd .hl,.cd.td .dn::after{display:none}.cd .cnt{padding:0;background:none}}
 .wks{columns:2 330px;column-gap:28px}
 .wr{display:grid;grid-template-columns:50px 112px minmax(0,1fr) 30px;gap:10px;align-items:center;width:100%;min-height:38px;border:0;border-bottom:1px solid var(--line);background:none;text-align:left;break-inside:avoid;padding:2px 6px;color:var(--ink)}
-.wr:hover,.wr.sel{background:var(--soft)}
+
 .wr .wn{font-size:13px;color:var(--mute);font-weight:600}
 .wr .wd2{font-size:14px;white-space:nowrap}
 .wr .wb{height:12px;background:var(--soft);border-radius:6px;overflow:hidden}
@@ -148,6 +148,7 @@ button.cd:hover{border-color:var(--acc)}
 .whoh h2 small{font:500 16px Inter,sans-serif;color:var(--mute);letter-spacing:0;margin-left:10px;white-space:nowrap}
 .whoh>div:last-child{display:flex;gap:4px}
 .wnote{margin:6px 0 0;font-size:14px;color:var(--mute)}
+.phead{display:none}
 .tg{display:inline-block;font-size:13px;padding:0 8px;border-radius:999px;background:light-dark(#dcedf9,#1b3d55);color:var(--ink);margin:4px 6px 0 0;white-space:nowrap}
 .dsub{display:block;font:400 13px Inter,sans-serif;color:var(--mute);white-space:nowrap;margin-top:2px}
 .wt{width:100%;border-collapse:collapse;font-size:15px;margin-top:12px}
@@ -158,14 +159,17 @@ button.cd:hover{border-color:var(--acc)}
 .wt tr[data-lv]:hover td{background:var(--soft)}
 .wt .gr td{background:color-mix(in srgb,var(--line) 40%,var(--panel));font:600 15px var(--disp);padding:7px 12px}
 .wt .gr span{font:400 13px Inter,sans-serif;color:var(--mute);margin-left:10px}
-.wt .nm{width:28%}
+.wt .nm{width:auto}
+.hs{display:block;font-size:13px;font-weight:500;color:var(--mute)}
+.chg{color:var(--acc);font-weight:700}
+.lt th.grp{text-align:center;border-bottom:1px solid var(--line)}
 .wt .nm b{display:block;font-weight:600}
 .wt .nm small{display:block;color:var(--mute);font-size:14px;margin-top:1px}
 .wt .dt{white-space:nowrap;font-variant-numeric:tabular-nums}
 .wt td.dt{font-weight:500}
 .wt .num{text-align:right;width:70px}
 .wt td.num{font:600 20px/1.2 var(--disp);font-variant-numeric:tabular-nums}
-.wt .hn{display:block;font-size:14px;line-height:1.4;margin:1px 0 3px}
+.hn{display:block;font-size:14px;line-height:1.4;margin:1px 0 3px}
 .pos{display:inline-block;font-size:13px;padding:0 8px;border-radius:999px;background:var(--hol);margin-left:6px;white-space:nowrap}
 .pos.dur{background:var(--soft);border:1px solid var(--line)}
 .nil{color:var(--mute)}
@@ -199,12 +203,12 @@ button.cd:hover{border-color:var(--acc)}
         <h3 class="ct" id="cap"></h3>
         <div id="cal"></div>
         <div class="calk" id="calK"></div>
-        <div class="cald" id="calD" aria-live="polite"></div>
       </div>
     </div>
     <div class="panel who">
-      <div class="whoh"><div class="wh1"><h2>Who is away<small id="whoR"></small></h2><p class="wnote">Every doctor away on any day of these dates, including leave that started earlier or carries on after.</p></div><div><button class="lnk" id="copyList" type="button">Copy list</button><button class="lnk" id="printList" type="button">Print</button></div></div>
-      <div class="scroll"><table class="wt stack"><thead><tr><th class="nm">Doctor</th><th class="dt">Last working day</th><th class="dt">Back to work</th><th class="num">Days</th><th>Notes</th></tr></thead><tbody id="whoT"></tbody></table></div>
+      <div class="phead" id="phead"></div>
+      <div class="whoh"><div class="wh1"><h2>Who is away<small id="whoR"></small></h2><p class="wnote">Every doctor away on any day of these dates, including leave that started earlier or carries on after. Official = the dates you entered. Actual start = the last working day before the leave; actual return = the first working day after it. In colour when a weekend or public holiday is in between.</p></div><div><button class="lnk" id="copyList" type="button">Copy list</button><button class="lnk" id="printList" type="button">Print</button></div></div>
+      <div class="scroll"><table class="wt stack"><thead><tr><th rowspan="2" class="nm">Doctor</th><th colspan="2" class="grp">Start</th><th colspan="2" class="grp">Return</th><th rowspan="2" class="num">Days</th><th rowspan="2" class="nt">Notes</th></tr><tr><th>Official</th><th>Actual<span class="hs">last working day</span></th><th>Official</th><th>Actual<span class="hs">back to work</span></th></tr></thead><tbody id="whoT"></tbody></table></div>
     </div>
   </section>
 
@@ -236,7 +240,7 @@ button.cd:hover{border-color:var(--acc)}
 .wg .wd.qw{box-shadow:inset 0 -4px var(--acc);font-weight:700}
 .wg .sn{position:sticky;left:0;z-index:2;background:var(--panel);text-align:left;width:184px;min-width:184px;max-width:184px}
 .wg .st{position:sticky;left:184px;z-index:2;background:var(--panel);width:62px;min-width:62px;max-width:62px;font-weight:600;font-variant-numeric:tabular-nums;box-shadow:inset -2px 0 var(--line)}
-.wg thead .sn,.wg thead .st{z-index:5;background:var(--band);color:#e9f6fa;font:600 14px var(--disp);line-height:1.15;padding:0 10px}
+.wg thead .sn,.wg thead .st{z-index:5;background:var(--band);color:#e9f6fa;font:600 14px var(--disp);line-height:1.15;padding:0 10px;text-align:center;vertical-align:middle}
 .wg thead .st{padding:0 4px;font-size:13px}
 .wg .sn button{border:0;background:none;width:100%;height:32px;text-align:left;padding:0 10px;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
 .wg td.c{min-width:54px;width:54px;height:32px;cursor:copy;font-size:13px}
@@ -315,7 +319,7 @@ footer .lnk{font-size:14px}
       <label class="chk"><input type="checkbox" id="pOnly"> Only doctors with leave in view</label>
     </div>
     <div class="panel pw" id="pw"><table class="wg" id="plan"></table></div>
-    <div class="leg"><span><i style="background:var(--pink)">L</i>On leave that week</span><span><i style="background:var(--pinks)"></i>Only the weekend or a holiday joined to a leave</span><span><i style="background:var(--hol)"></i>Week with a public holiday</span><span><i style="box-shadow:inset 0 -4px var(--acc);background:var(--soft)"></i>The dates you chose above</span><span><i style="background:var(--ink)"></i>This week</span></div>
+    <div class="leg"><span><i style="background:var(--pink)">L</i>On leave that week</span><span><i style="background:var(--hol)"></i>Week with a public holiday</span><span><i style="box-shadow:inset 0 -4px var(--acc);background:var(--soft)"></i>The dates you chose above</span><span><i style="background:var(--ink)"></i>This week</span></div>
     <p class="hint">Weeks run Sunday to Saturday. Tap an L to edit that leave, or tap an empty square to add leave starting that Sunday.</p>
   </section>
 
@@ -328,7 +332,8 @@ footer .lnk{font-size:14px}
       <button class="btn" id="copyX" type="button">Copy for Excel</button>
       <button class="btn" id="dlCsv" type="button">Download CSV</button>
     </div>
-    <div class="panel scroll"><table class="lt stack"><thead><tr><th>Doctor</th><th>Group</th><th>From</th><th>To</th><th class="num">Days</th><th>Last working day</th><th>Back to work</th><th>Note</th><th><span class="vh">Edit</span></th></tr></thead><tbody id="ltb"></tbody></table></div>
+    <div class="panel scroll"><table class="lt stack"><thead><tr><th rowspan="2">Doctor</th><th colspan="2" class="grp">Start</th><th colspan="2" class="grp">Return</th><th rowspan="2" class="num">Days</th><th rowspan="2" class="nt">Notes</th><th rowspan="2"><span class="vh">Edit</span></th></tr><tr><th>Official</th><th>Actual<span class="hs">last working day</span></th><th>Official</th><th>Actual<span class="hs">back to work</span></th></tr></thead><tbody id="ltb"></tbody></table></div>
+    <p class="hint">Official = the dates you entered for the leave. Actual start = the last working day before the leave (for a leave starting Sunday, that is Thursday). Actual return = the first working day after the official return (for Thursday, that is Sunday). Dates in colour have a weekend or public holiday in between.</p>
   </section>
 
   <section id="t-docs" role="tabpanel" hidden>
@@ -351,7 +356,7 @@ footer .lnk{font-size:14px}
       <span class="sp"></span>
       <button class="btn pri" id="addHol" type="button">Add holiday</button>
     </div>
-    <div class="panel scroll"><table class="lt stack"><thead><tr><th>Holiday</th><th>From</th><th>To</th><th class="num">Days</th><th>Status</th><th><span class="vh">Edit</span></th></tr></thead><tbody id="htb"></tbody></table></div>
+    <div class="panel scroll"><table class="lt stack"><thead><tr><th class="nt">Holiday</th><th>From</th><th>To</th><th class="num">Days</th><th>Status</th><th><span class="vh">Edit</span></th></tr></thead><tbody id="htb"></tbody></table></div>
     <p class="hint">Islamic holidays follow the moon, so their dates are expected until the Civil Service Commission announces them. Edit a holiday when the official dates come out.</p>
   </section>
 
@@ -389,7 +394,7 @@ footer .lnk{font-size:14px}
   </section>
 
   <footer>
-    <span>Version 8 · Data is saved on this device only.</span>
+    <span>Version 15 · Data is saved on this device only.</span>
     <button class="lnk" type="button" data-tab="data" data-go="1">Save and transfer data</button>
   </footer>
  </div>
@@ -410,26 +415,70 @@ dialog h2{font-size:28px}
 #toast.on{opacity:1;pointer-events:auto;transform:translate(-50%,0)}
 #toast button{background:transparent;border:1px solid currentColor;color:inherit;border-radius:8px;min-height:36px;padding:0 12px;font-weight:600}
 @media print{
- @page{size:A4 portrait;margin:14mm}
- body{background:#fff;color:#000}
- .acts,.qrow,.tabs,[role=tabpanel],footer,.whoh div,#toast,.key{display:none!important}
- .top{background:#fff;color:#000;padding:0 0 8px}
- .top p{color:#333}
- .band{padding:0}
- .res{display:block}
- .panel{border:0}
- .big,.who{padding:0}
- .pw{max-height:none}
- .strip .c,.strip i{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ @page{size:A4 portrait;margin:12mm}
+ html,body{background:#fff!important;color:#000!important}
+ header.top,.qrow,.big,.tabs,[role=tabpanel],footer,#toast,dialog,.whoh>div:last-child{display:none!important}
+ main.band{padding:0!important}
+ .wrap{max-width:none}
+ .res{display:block;margin:0}
+ .who{border:0!important;padding:0!important;background:#fff!important}
+ .phead{display:flex!important;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #06222e;padding-bottom:6px;margin-bottom:8px;font-size:10pt;color:#000}
+ .phead b{font:700 13pt Inter,Arial,sans-serif}
+ .whoh h2{font-size:17pt}
+ .whoh h2 small{font-size:11pt;color:#333}
+ .wnote{font-size:8.5pt;color:#333!important;margin-top:3px}
+ .scroll{overflow:visible!important}
+ .wt{width:100%;font-size:9pt;margin-top:6px;border:1px solid #6f97a6!important}
+ .wt thead{display:table-header-group!important}
+ .wt tr{display:table-row!important;break-inside:avoid;page-break-inside:avoid}
+ .wt th,.wt td{display:table-cell!important;padding:3px 5px!important;border:1px solid #8fb2bf!important;text-align:center}
+ .wt td::before{content:none!important}
+ .wt td.nm,.wt .gr td{text-align:left}
+ .wt th{background:#06222e!important;color:#fff!important;font-size:8.5pt}
+ .wt th .hs{color:#cfe3ea!important;font-size:7.5pt}
+ .wt .gr td{background:#d4e9f0!important;font-size:9.5pt;text-align:left}
+ .wt td.dt,.wt td.nm{white-space:nowrap}
+ .wt .num,.wt .nm{width:auto!important}
+ .wt td.num{font:600 9.5pt Inter,Arial,sans-serif!important}
+ .wt td:last-child{min-width:42mm}
+ .wt .chg{color:#0b5c69!important;font-weight:700}
+ .wt .hn{font-size:8pt;margin:0}
+ .pos{font-size:7.5pt;padding:0 5px}
+ *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
+</style>
+<style>
+:root{--grid:light-dark(#a9cad6,#2f5e70);--gridh:light-dark(#2c5566,#0f3644)}
+.wt,.lt{border-collapse:collapse;border:1px solid var(--grid)}
+.lt{border-style:hidden}
+.wt th,.lt th{background:var(--band);color:#eef8fb;font-size:14px;font-weight:600;border:1px solid var(--gridh);padding:9px 12px;vertical-align:bottom}
+.wt th .hs,.lt th .hs{color:#9fcad6;font-weight:500}
+.lt th.grp{text-align:center;vertical-align:middle}
+.wt td,.lt td{border:1px solid var(--grid);padding:9px 12px}
+.wt tbody tr:last-child td,.lt tr:last-child td{border-bottom:1px solid var(--grid)}
+.wt .gr td{background:light-dark(#d4e9f0,#143f50);border-color:var(--grid)}
+.wt tbody tr[data-lv]:hover td,.lt tbody tr:hover td{background:var(--soft)}
+.wt th,.lt th{vertical-align:middle;text-align:center}
+.wt th,.lt th,.wt th.nm,.wt th.nt,.wt th.num,.lt th.nt,.lt th.num,.lt thead tr:first-child th:first-child{text-align:center;vertical-align:middle}
+.wt td,.lt td{text-align:center}
+.wt td.nm,.lt td:first-child{text-align:left}
+.wt .gr td{text-align:left}
+.lt td.empty,.wt td.empty{text-align:center}
+.wt td,.lt td{vertical-align:middle}
+.wt td.dt,.wt td.num,.lt td.dt,.lt td.num{text-align:center}
+.wt th.grp{text-align:center}
+.wt td.dt{font-weight:400}
+.wt td.chg,.lt td.chg{font-weight:700;color:var(--acc)}
+.wt td.num{font:400 15px/1.5 Inter,system-ui,sans-serif}
+@media(max-width:600px){.wt,.lt{border:0}.stack td{border:0}.stack tr{border-bottom:1px solid var(--grid)}.stack td.dt,.stack td.num{text-align:right}}
 </style>
 <dialog id="dL">
   <form id="fL" novalidate>
     <h2 id="dLt">Add leave</h2>
     <label class="fld">Doctor<select id="lDoc"></select></label>
     <div class="row2">
-      <label class="fld">First day of leave<input type="date" id="lFrom"></label>
-      <label class="fld">Last day of leave<input type="date" id="lTo"></label>
+      <label class="fld">Start (official)<input type="date" id="lFrom"></label>
+      <label class="fld">Return (official)<input type="date" id="lTo"></label>
     </div>
     <label class="fld">Note (optional)<input id="lNote" list="notes" maxlength="80" autocomplete="off" placeholder="Annual, sick, conference"></label>
     <datalist id="notes"><option value="Annual leave"><option value="Sick leave"><option value="Conference"><option value="Emergency leave"><option value="Maternity leave"><option value="Exam leave"></datalist>
@@ -617,6 +666,8 @@ $('#presets').innerHTML=PRE.map(([k,t])=>`<button class="chip" type="button" dat
 
 /* query result */
 const POS={start:'at the start',during:'during leave',end:'at the end'};
+const fWY=s=>fW(s)+' '+P(s).getFullYear();
+const notesHTML=l=>{const n=(l.note?`<span class="hn">${esc(l.note)}</span>`:'')+(holNotes(l).length?holHTML(l):'');return n||'<span class="nil">–</span>'};
 function holNotes(l){const e=l._e?eff(l.from,l.to):EF.get(l.id),out=[];
   for(const h of S.holidays.slice().sort((a,b)=>a.from.localeCompare(b.from))){if(h.to<e.from||h.from>e.to)continue;
     const a=h.from<e.from?e.from:h.from,b=h.to>e.to?e.to:h.to;let pos='during';
@@ -645,16 +696,18 @@ function renderQuery(){
   const items=ls.slice().sort((x,y)=>gi(DM[x.doc].group)-gi(DM[y.doc].group)||x.from.localeCompare(y.from)||DM[x.doc].name.localeCompare(DM[y.doc].name));
   lastWho=items;
   $('#whoR').textContent=fR(a,b);
+  $('#phead').innerHTML=`<span><b>Neonatal Department Leaves Tracker</b><br>${n} of ${N} doctors away · ${pl(days,'day')}</span><span>Printed ${esc(fW(TODAY))} ${P(TODAY).getFullYear()}</span>`;
   let h='',g=null;
   for(const l of items){const d=DM[l.doc],e=EF.get(l.id);
-    if(d.group!==g){g=d.group;const k=[...docs].filter(id=>DM[id].group===g).length,tot=S.doctors.filter(x=>x.group===g).length;h+=`<tr class="gr"><td colspan="5">${esc(g)}<span>${k} of ${tot} away</span></td></tr>`}
+    if(d.group!==g){g=d.group;const k=[...docs].filter(id=>DM[id].group===g).length,tot=S.doctors.filter(x=>x.group===g).length;h+=`<tr class="gr"><td colspan="7">${esc(g)}<span>${k} of ${tot} away</span></td></tr>`}
     const ld=dd(l.from,l.to)+1;const oa=e.from>a?e.from:a,ob=e.to<b?e.to:b,od=dd(oa,ob)+1;
     let tags='';
     if(l.to<a)tags+=`<span class="tg">leave ended ${esc(fW(l.to))}, back ${esc(fW(e.back))}</span>`;
     else if(l.from>b)tags+=`<span class="tg">leave starts ${esc(fW(l.from))}</span>`;
     else{if(l.from<a)tags+=`<span class="tg">started before ${esc(fD(a))}</span>`;if(l.to>b)tags+=`<span class="tg">continues after ${esc(fD(b))}</span>`}
-    h+=`<tr data-lv="${esc(l.id)}" tabindex="0"><td class="nm" data-l="Doctor"><b>${esc(d.name)}</b><small>Leave ${esc(fR(l.from,l.to))}${l.note?' · '+esc(l.note):''}</small>${tags}</td><td class="dt" data-l="Last working day">${esc(fW(e.last))}</td><td class="dt" data-l="Back to work">${esc(fW(e.back))}</td><td class="num" data-l="Days">${ld}${tags?`<span class="dsub">${pl(od,'day')} away in these dates</span>`:''}</td><td data-l="Notes">${holHTML(l)}</td></tr>`}
-  $('#whoT').innerHTML=h||`<tr><td colspan="5" class="empty">Nobody is away on these dates. All ${N} doctors are available.</td></tr>`;
+    const offR=l.to;
+    h+=`<tr data-lv="${esc(l.id)}" tabindex="0"><td class="nm" data-l="Doctor"><b>${esc(d.name)}</b></td><td class="dt" data-l="Start, official">${esc(fWY(l.from))}</td><td class="dt${e.last!==add(l.from,-1)?' chg':''}" data-l="Start, actual (last working day)">${esc(fWY(e.last))}</td><td class="dt" data-l="Return, official">${esc(fWY(offR))}</td><td class="dt${e.back!==add(l.to,1)?' chg':''}" data-l="Return, actual">${esc(fWY(e.back))}</td><td class="num" data-l="Days">${ld}</td><td data-l="Notes">${notesHTML(l)}</td></tr>`}
+  $('#whoT').innerHTML=h||`<tr><td colspan="7" class="empty">Nobody is away on these dates. All ${N} doctors are available.</td></tr>`;
 }
 function dayList(d){const ls=LV().filter(l=>{const e=EF.get(l.id);return e.from<=d&&e.to>=d}).sort((x,y)=>gi(DM[x.doc].group)-gi(DM[y.doc].group)||DM[x.doc].name.localeCompare(DM[y.doc].name));
   const seen=new Set(),out=[];for(const l of ls){if(seen.has(l.doc))continue;seen.add(l.doc);out.push({l,name:DM[l.doc].name,adj:d<l.from||d>l.to})}return out}
@@ -675,21 +728,21 @@ function drawCal(a,b,per){
       if(d<a||d>b){h+=`<div class="cd out"><span class="dn">${esc(lab)}</span></div>`;continue}
       const list=dayList(d),v=list.length,pct=v?Math.round(30+60*v/mxv):0;
       const kind=HOL.has(d)?' ho':(!isWD(d)?' we':'');
-      const cls='cd'+kind+(d===selDay?' sel':'')+(d===TODAY?' td':'');
-      h+=`<button type="button" class="${cls}" data-day="${d}" title="${esc(fW(d)+': '+v+' away'+(HN[d]?' · '+HN[d]:''))}"><span class="ctop"><span class="dn">${esc(lab)}</span><span class="cnt${v?'':' z'}" style="--a:${pct}%">${v}</span></span>${HOL.has(d)?`<span class="hl">${esc(HN[d])}</span>`:''}${v?`<span class="nms">${shortNames(list).map((t,i)=>`<span${list[i].adj?' class="adj"':''} title="${esc(list[i].name)}">${esc(t)}</span>`).join('')}</span>`:''}</button>`}
+      const cls='cd'+kind+(d===TODAY?' td':'');
+      h+=`<div class="${cls}" title="${esc(fW(d)+': '+v+' away'+(HN[d]?' · '+HN[d]:''))}"><span class="ctop"><span class="dn">${esc(lab)}</span><span class="cnt${v?'':' z'}" style="--a:${pct}%">${v}</span></span>${HOL.has(d)?`<span class="hl">${esc(HN[d])}</span>`:''}${v?`<span class="nms">${shortNames(list).map((t,i)=>`<span${list[i].adj?' class="adj"':''} title="${esc(list[i].name)}">${esc(t)}</span>`).join('')}</span>`:''}</div>`}
     cal.className='cal';cal.innerHTML=h;
-    $('#calK').innerHTML='<span><i style="background:var(--panel)"></i>Working day</span><span><i style="background:var(--we)"></i>Weekend (Friday and Saturday)</span><span><i style="background:var(--hol);border-left:3px solid var(--holb)"></i>Public holiday</span><span><i style="background:color-mix(in srgb,var(--lvc) 70%,transparent)"></i>Number of doctors away (darker means more)</span><span><b style="color:var(--onl)">Green name</b>&nbsp;= on leave</span><span><b style="color:var(--adjc);font-style:italic">Orange name</b>&nbsp;= away only because a weekend or holiday is joined to the leave</span><span>Tap a day for full names</span>';
+    $('#calK').innerHTML='<span><i style="background:var(--panel)"></i>Working day</span><span><i style="background:var(--we)"></i>Weekend (Friday and Saturday)</span><span><i style="background:var(--hol);border-left:3px solid var(--holb)"></i>Public holiday</span><span><i style="background:color-mix(in srgb,var(--lvc) 70%,transparent)"></i>Number of doctors away (darker means more)</span><span><b style="color:var(--onl)">Green name</b>&nbsp;= on leave</span><span><b style="color:var(--adjc);font-style:italic">Orange name</b>&nbsp;= away only because a weekend or holiday is joined to the leave</span>';
   }else{
     $('#cap').textContent='Most doctors away on any one day, week by week';
     const w1=W1();let w=add(a,-P(a).getDay());const rows=[];
     while(w<=b){const s2=w<a?a:w,e2=add(w,6)>b?b:add(w,6);let best=s2,bv=-1;for(let d=s2;d<=e2;d=add(d,1)){const v=cnt(d);if(v>bv){bv=v;best=d}}rows.push({w,s:s2,e:e2,v:bv,best});w=add(w,7)}
     cal.className='wks';
-    cal.innerHTML=rows.map(r=>{const k=dd(w1,r.w)/7+1;return`<button type="button" class="wr${r.best===selDay?' sel':''}" data-day="${r.best}"><span class="wn">${k>=1?'Wk '+k:''}</span><span class="wd2">${esc(fRs(r.s,r.e))}</span><span class="wb"><i style="width:${r.v/mxv*100}%"></i></span><b>${r.v}</b></button>`}).join('');
-    $('#calK').textContent='Each row is one week, Sunday to Saturday. The number is the most doctors away on any day of that week. Tap a week to see who is away on its busiest day. Choose 10 weeks or fewer to see names day by day.';
+    cal.innerHTML=rows.map(r=>{const k=dd(w1,r.w)/7+1;return`<div class="wr"><span class="wn">${k>=1?'Wk '+k:''}</span><span class="wd2">${esc(fRs(r.s,r.e))}</span><span class="wb"><i style="width:${r.v/mxv*100}%"></i></span><b>${r.v}</b></div>`}).join('');
+    $('#calK').textContent='Each row is one week, Sunday to Saturday. The number is the most doctors away on any day of that week.  Choose 10 weeks or fewer to see names day by day.';
   }
   drawDay();
 }
-function drawDay(){const d=selDay,el=$('#calD');if(!d||d<ui.from||d>ui.to){el.innerHTML='';return}
+function drawDay(){const d=selDay,el=$('#calD');if(!el)return;if(!d||d<ui.from||d>ui.to){el.innerHTML='';return}
   const ls=LV().filter(l=>{const e=EF.get(l.id);return e.from<=d&&e.to>=d}).sort((x,y)=>gi(DM[x.doc].group)-gi(DM[y.doc].group)||DM[x.doc].name.localeCompare(DM[y.doc].name));
   const n=new Set(ls.map(l=>l.doc)).size;
   const kind=x=>HOL.has(x)?'holiday':'weekend';
@@ -731,7 +784,7 @@ function renderPlan(){
         const cls=['c'];if(w===curW)cls.push('now');
         if(L){cls.push('L');const e=EF.get(L.id);return`<td class="${cls.join(' ')}" data-lv="${esc(L.id)}" title="${esc(d.name+': leave '+fR(L.from,L.to)+'. Last working day '+fW(e.last)+', back '+fW(e.back))}">L</td>`}
         const pe=ls.find(l=>{const e=EF.get(l.id);return e.from<=we7&&e.to>=w});
-        if(pe){cls.push('p');const e=EF.get(pe.id);return`<td class="${cls.join(' ')}" data-lv="${esc(pe.id)}" title="${esc(d.name+': away (weekend or holiday next to leave '+fRs(pe.from,pe.to)+'), back '+fW(e.back))}"></td>`}
+
         return`<td class="${cls.join(' ')}" data-tk="${esc(d.id)}" data-w="${w}"></td>`}).join('')+'</tr>'}}
   if(!rows)h+=`<tr><td class="empty" colspan="${weeks.length+2}">No leave in these months.</td></tr>`;
   $('#plan').innerHTML=h+'</tbody>';
@@ -748,7 +801,8 @@ function renderList(){
   const rows=leaveRows();const tot=rows.reduce((s,l)=>s+dd(l.from,l.to)+1,0);
   $('#lsum').textContent=`${pl(rows.length,'leave')} · ${pl(tot,'leave day')}`;
   $('#ltb').innerHTML=rows.map(l=>{const d=DM[l.doc],e=EF.get(l.id);const cl=e.to<TODAY?'past':(e.from<=TODAY?'now':'');
-    return`<tr class="${cl}"><td data-l="Doctor"><b>${esc(d.name)}</b></td><td data-l="Group">${esc(d.group)}</td><td class="dt" data-l="From">${esc(fW(l.from))} ${P(l.from).getFullYear()}</td><td class="dt" data-l="To">${esc(fW(l.to))} ${P(l.to).getFullYear()}</td><td class="num" data-l="Days">${dd(l.from,l.to)+1}</td><td class="dt" data-l="Last working day">${esc(fW(e.last))}</td><td class="dt" data-l="Back to work">${esc(fW(e.back))}</td><td data-l="Note">${l.note?`<span class="hn">${esc(l.note)}</span>`:''}${holNotes(l).length?holHTML(l):''}</td><td data-l=""><button class="lnk" type="button" data-lv="${esc(l.id)}">Edit</button></td></tr>`}).join('')||`<tr><td colspan="9" class="empty">No leaves match.</td></tr>`;
+    const offR=l.to;
+    return`<tr class="${cl}"><td data-l="Doctor"><b>${esc(d.name)}</b></td><td class="dt" data-l="Starts, official">${esc(fWY(l.from))}</td><td class="dt${e.last!==add(l.from,-1)?' chg':''}" data-l="Starts, actual (last working day)">${esc(fWY(e.last))}</td><td class="dt" data-l="Return, official">${esc(fWY(offR))}</td><td class="dt${e.back!==add(l.to,1)?' chg':''}" data-l="Return, actual">${esc(fWY(e.back))}</td><td class="num" data-l="Days">${dd(l.from,l.to)+1}</td><td data-l="Notes">${notesHTML(l)}</td><td data-l=""><button class="lnk" type="button" data-lv="${esc(l.id)}">Edit</button></td></tr>`}).join('')||`<tr><td colspan="8" class="empty">No leaves match.</td></tr>`;
 }
 
 /* doctors */
@@ -787,10 +841,10 @@ function openLeave(id,pre){eL=id?S.leaves.find(l=>l.id===id)||null:null;pre=pre|
   $('#lFrom').value=eL?eL.from:(pre.from||ui.from);$('#lTo').value=eL?eL.to:(pre.to||pre.from||ui.to);
   $('#lNote').value=eL?eL.note||'':'';$('#lDel').hidden=!eL;checkLeave();openD($('#dL'))}
 function checkLeave(){const doc=$('#lDoc').value,a=$('#lFrom').value,b=$('#lTo').value,m=$('#lMsg');let t='',warn=false,ok=true;
-  if(!a||!b){t='Choose the first and last day of the leave.';ok=false}
-  else if(b<a){t='The last day is before the first day.';warn=true;ok=false}
+  if(!a||!b){t='Choose the official start and return dates.';ok=false}
+  else if(b<a){t='The return date is before the start date.';warn=true;ok=false}
   else{const e=eff(a,b),n=dd(a,b)+1,aw=dd(e.from,e.to)+1;
-    t=`${pl(n,'day')} of leave. Last working day ${fW(e.last)}, back to work ${fW(e.back)}`+(aw>n?` (away ${aw} days counting weekend and holidays).`:'.');
+    t=`${pl(n,'day')}. Actual: last working day ${fW(e.last)}, back to work ${fW(e.back)}`+(aw>n?` (away ${aw} days counting weekend and holidays).`:'.');
     if(doc&&DM[doc]){const d=DM[doc];
       const same=S.leaves.filter(l=>l.doc===doc&&l!==eL&&l.from<=b&&l.to>=a);if(same.length){t+=` This overlaps their leave ${fRs(same[0].from,same[0].to)}.`;warn=true}
       let mx=0,mg=0;for(let x=e.from,i=0;x<=e.to&&i<400;x=add(x,1),i++){const s=new Set(),sg=new Set();for(const l of LV()){if(l===eL||l.doc===doc)continue;const f=EF.get(l.id);if(f.from<=x&&f.to>=x){s.add(l.doc);if(DM[l.doc].group===d.group)sg.add(l.doc)}}mx=Math.max(mx,s.size);mg=Math.max(mg,sg.size)}
@@ -861,13 +915,13 @@ $('#hDel').addEventListener('click',()=>{if(!eH)return;const id=eH.id;closeD($('
 function fileOut(name,text,type){const blob=new Blob([text],{type});
   if(navigator.standalone&&navigator.canShare){const f=new File([blob],name,{type});if(navigator.canShare({files:[f]})){navigator.share({files:[f]}).catch(()=>{});return}}
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
-function rowsOut(){return leaveRows().map(l=>{const d=DM[l.doc],e=EF.get(l.id);return[d.name,d.group,l.from,l.to,String(dd(l.from,l.to)+1),e.last,e.back,l.note||'']})}
-const HEAD=['Doctor','Group','From','To','Days','Last working day','Back to work','Note'];
+function rowsOut(){return leaveRows().map(l=>{const d=DM[l.doc],e=EF.get(l.id);return[d.name,d.group,l.from,e.last,l.to,e.back,String(dd(l.from,l.to)+1),[l.note||'',holText(l)].filter(Boolean).join('; ')]})}
+const HEAD=['Doctor','Group','Start (official)','Start (actual, last working day)','Return (official)','Return (actual, back to work)','Days','Notes'];
 async function copyText(t,ok){try{await navigator.clipboard.writeText(t);toast(ok)}catch(e){toast('Copying is blocked in this browser')}}
 $('#copyX').addEventListener('click',()=>copyText([HEAD,...rowsOut()].map(r=>r.map(c=>c.replace(/[\t\n]/g,' ')).join('\t')).join('\n'),'Copied. Paste it into Excel.'));
 $('#dlCsv').addEventListener('click',()=>{const q=c=>/[",\n]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c;fileOut('Neonatal leaves '+TODAY+'.csv','﻿'+[HEAD,...rowsOut()].map(r=>r.map(q).join(',')).join('\r\n'),'text/csv')});
 $('#copyList').addEventListener('click',()=>{const a=ui.from,b=ui.to;const n=new Set(lastWho.map(l=>l.doc)).size;let t=`Doctors away ${fR(a,b)}: ${n} of ${S.doctors.length}\n`,g=null;
-  for(const l of lastWho){const d=DM[l.doc],e=EF.get(l.id),hs=holText(l);if(d.group!==g){g=d.group;t+=`\n${g}\n`}t+=`- ${d.name}: leave ${fRs(l.from,l.to)} (${pl(dd(l.from,l.to)+1,'day')}), last working day ${fW(e.last)}, back ${fW(e.back)}${hs?'. Holidays: '+hs:''}\n`}copyText(t.trim(),'List copied')});
+  for(const l of lastWho){const d=DM[l.doc],e=EF.get(l.id),hs=holText(l);if(d.group!==g){g=d.group;t+=`\n${g}\n`}t+=`- ${d.name}: start ${fWY(l.from)} (last working day ${fWY(e.last)}), return ${fWY(l.to)} official / ${fWY(e.back)} actual, ${pl(dd(l.from,l.to)+1,'day')}${hs?'. Holidays: '+hs:''}\n`}copyText(t.trim(),'List copied')});
 $('#printList').addEventListener('click',()=>{try{window.print()}catch(e){toast('Printing is not available here')}});
 const BKKEY='nlt-lastbackup-v1';
 const bkName=()=>'Neonatal leaves backup '+TODAY+'.json';
