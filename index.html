@@ -214,6 +214,7 @@ main{padding-top:20px;padding-bottom:40px}
       <div class="phead" id="phead"></div>
       <div class="whoh"><div class="wh1"><h2>Who is away<small id="whoR"></small></h2><p class="wnote">Every doctor away on any day of these dates, including leave that started earlier or carries on after. Official = the dates you entered. Actual start = the last working day before the leave; actual return = the first working day after it. In colour when a weekend or public holiday is in between.</p></div><div><button class="lnk" id="copyList" type="button">Copy list</button><button class="lnk" id="printList" type="button">Print</button></div></div>
       <div class="scroll"><table class="wt stack"><colgroup><col class="cw-n"><col class="cw-d"><col class="cw-d"><col class="cw-d"><col class="cw-d"><col class="cw-x"><col class="cw-t"></colgroup><thead><tr><th rowspan="2" class="nm">Doctor</th><th colspan="2" class="grp">Start</th><th colspan="2" class="grp">Return</th><th rowspan="2" class="num">Days</th><th rowspan="2" class="nt">Notes</th></tr><tr><th>Official</th><th>Actual<span class="hs">last working day</span></th><th>Official</th><th>Actual<span class="hs">back to work</span></th></tr></thead><tbody id="whoT"></tbody></table></div>
+      <div id="whoPrint" class="wprint" hidden></div>
     </div>
   </section>
 
@@ -463,7 +464,7 @@ footer .lnk{font-size:14px}
   </section>
 
   <footer>
-    <span>Version 21 · Data is saved on this device only.</span>
+    <span>Version 22 · Data is saved on this device only.</span>
     <button class="lnk" type="button" data-tab="data" data-go="1">Save and transfer data</button>
   </footer>
  </div>
@@ -514,6 +515,14 @@ dialog h2{font-size:28px}
  .wrap{max-width:none}
  .res{display:block;margin:0}
  .who{border:0!important;padding:0!important;background:#fff!important}
+ .who>.phead,.who>.whoh,.who>.scroll{display:none!important}
+ #whoPrint{display:block!important}
+ .wpg{break-after:page;page-break-after:always}
+ .wpg:last-child{break-after:auto;page-break-after:auto}
+ .wpt{font:600 17pt/1.2 var(--disp);margin:0;color:#000}
+ .wpt small{display:block;font:500 11pt Inter,Arial,sans-serif;color:#333;margin-top:2px}
+ .wps{margin:4px 0 0;font:600 10.5pt Inter,Arial,sans-serif;color:#000}
+ .wpg .empty{padding:8mm 3mm!important;text-align:center!important;font-size:10.5pt}
  .phead{display:flex!important;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #06222e;padding-bottom:6px;margin-bottom:8px;font-size:10pt;color:#000}
  .phead b{font:700 13pt Inter,Arial,sans-serif}
  .whoh h2{font-size:17pt}
@@ -915,6 +924,8 @@ function renderQuery(){
   $('#whoR').textContent=fR(a,b);
   $('#phead').innerHTML=`<span><b>Neonatal Department Leave Tracker</b><br>${n} of ${N} doctors away · ${pl(days,'day')}</span><span>Printed ${esc(fW(TODAY))} ${P(TODAY).getFullYear()}</span>`;
   let h='',g=null;
+  const whoRow=(l,live)=>{const d=DM[l.doc],e=EF.get(l.id),ld=dd(l.from,l.to)+1;
+    return`<tr${live?` data-lv="${esc(l.id)}" tabindex="0"`:''}><td class="nm" data-l="Doctor"><b>${esc(d.name)}</b></td><td class="dt" data-l="Start, official">${esc(fWY(l.from))}</td><td class="dt${e.last!==add(l.from,-1)?' chg':''}" data-l="Start, actual (last working day)">${esc(fWY(e.last))}</td><td class="dt" data-l="Return, official">${esc(fWY(l.to))}</td><td class="dt${e.back!==add(l.to,1)?' chg':''}" data-l="Return, actual">${esc(fWY(e.back))}</td><td class="num" data-l="Days">${ld}</td><td data-l="Notes">${notesHTML(l)}</td></tr>`};
   for(const l of items){const d=DM[l.doc],e=EF.get(l.id);
     if(BI[l.doc]!==g){g=BI[l.doc];const bk=BK[g]||{label:'',ids:[]};const k=bk.ids.filter(id=>docs.has(id)).length;h+=`<tr class="gr"><td colspan="7">${esc(bk.label)}<span>${k} of ${bk.ids.length} away</span></td></tr>`}
     const ld=dd(l.from,l.to)+1;const oa=e.from>a?e.from:a,ob=e.to<b?e.to:b,od=dd(oa,ob)+1;
@@ -922,9 +933,22 @@ function renderQuery(){
     if(l.to<a)tags+=`<span class="tg">leave ended ${esc(fW(l.to))}, back ${esc(fW(e.back))}</span>`;
     else if(l.from>b)tags+=`<span class="tg">leave starts ${esc(fW(l.from))}</span>`;
     else{if(l.from<a)tags+=`<span class="tg">started before ${esc(fD(a))}</span>`;if(l.to>b)tags+=`<span class="tg">continues after ${esc(fD(b))}</span>`}
-    const offR=l.to;
-    h+=`<tr data-lv="${esc(l.id)}" tabindex="0"><td class="nm" data-l="Doctor"><b>${esc(d.name)}</b></td><td class="dt" data-l="Start, official">${esc(fWY(l.from))}</td><td class="dt${e.last!==add(l.from,-1)?' chg':''}" data-l="Start, actual (last working day)">${esc(fWY(e.last))}</td><td class="dt" data-l="Return, official">${esc(fWY(offR))}</td><td class="dt${e.back!==add(l.to,1)?' chg':''}" data-l="Return, actual">${esc(fWY(e.back))}</td><td class="num" data-l="Days">${ld}</td><td data-l="Notes">${notesHTML(l)}</td></tr>`}
+    h+=whoRow(l,true)}
   $('#whoT').innerHTML=h||`<tr><td colspan="7" class="empty">Nobody is away on these dates. All ${N} doctors are available.</td></tr>`;
+  /* print: each unit on its own A4 page */
+  const A=unitList('A'),B=unitList('B'),inU=new Set([...A,...B]);
+  const UB=[{label:'Unit A',u:'A',ids:A},{label:'Unit B',u:'B',ids:B},{label:'Not in a unit',u:'',ids:S.doctors.filter(d=>!inU.has(d.id)).map(d=>d.id)}];
+  const prt=`Printed ${esc(fW(TODAY))} ${P(TODAY).getFullYear()}`;
+  $('#whoPrint').innerHTML=UB.map(bk=>{const pos=new Map(bk.ids.map((id,i)=>[id,i]));
+    const its=ls.filter(l=>pos.has(l.doc)).sort((x,y)=>pos.get(x.doc)-pos.get(y.doc)||x.from.localeCompare(y.from));
+    if(!bk.u&&!its.length)return'';const k=new Set(its.map(l=>l.doc)).size,tot=bk.ids.length;
+    const hd=bk.u&&S.unitHead&&DM[S.unitHead[bk.u]]?` · Head of Unit: ${esc((n=>/^dr\.?\s/i.test(n)?n:'Dr. '+n)(DM[S.unitHead[bk.u]].name))}`:'';
+    return`<section class="wpg"><div class="phead"><span><b>Neonatal Department Leave Tracker</b><br>${esc(bk.label)}${hd}</span><span>${prt}</span></div>
+      <h2 class="wpt">Who is away · ${esc(bk.label)}<small>${esc(fR(a,b))}</small></h2>
+      <p class="wps">${k} of ${tot} ${esc(bk.label)} doctors away · ${pl(days,'day')}</p>
+      <p class="wnote">Official = the dates entered. Actual start = the last working day before the leave; actual return = the first working day after it. In colour when a weekend or public holiday is in between.</p>
+      <table class="wt"><colgroup><col class="cw-n"><col class="cw-d"><col class="cw-d"><col class="cw-d"><col class="cw-d"><col class="cw-x"><col class="cw-t"></colgroup><thead><tr><th rowspan="2" class="nm">Doctor</th><th colspan="2" class="grp">Start</th><th colspan="2" class="grp">Return</th><th rowspan="2" class="num">Days</th><th rowspan="2" class="nt">Notes</th></tr><tr><th>Official</th><th>Actual<span class="hs">last working day</span></th><th>Official</th><th>Actual<span class="hs">back to work</span></th></tr></thead>
+      <tbody>${its.map(l=>whoRow(l,false)).join('')||`<tr><td colspan="7" class="empty">Nobody in ${esc(bk.label)} is away on these dates. All ${tot} doctors are available.</td></tr>`}</tbody></table></section>`}).join('');
 }
 function dayList(d){const ls=LV().filter(l=>{const e=EF.get(l.id);return e.from<=d&&e.to>=d}).sort((x,y)=>bcmp(x.doc,y.doc));
   const seen=new Set(),out=[];for(const l of ls){if(seen.has(l.doc))continue;seen.add(l.doc);out.push({l,name:DM[l.doc].name,adj:d<l.from||d>l.to})}return out}

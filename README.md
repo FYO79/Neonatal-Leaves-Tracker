@@ -1,4 +1,4 @@
-# Neonatal Department Leave Tracker – Work Plan (version 21)
+# Neonatal Department Leave Tracker – Work Plan (version 22)
 
 Pick any dates and the app shows how many doctors are away, who they are, and how many are away on each day. It covers November 2026 to December 2027 and starts with the 54 doctors and 23 leaves from the Excel planner.
 
@@ -48,6 +48,10 @@ The **Holidays** tab lists Kuwait public holidays for the period. The Islamic on
 | Group E | the rest of old F + old G |
 
 Data already saved on a device is regrouped this way the first time the new version opens.
+
+## What changed in version 22
+
+- Leave Tracker: printing **Who is away** gives each unit its own A4 page: Unit A on one page and Unit B on the next, each with its head of unit, how many of its doctors are away, and only its own doctors' leave. A unit with nobody away still gets its page, saying all its doctors are available. Doctors not in a unit get a third page only if any of them is away.
 
 ## What changed in version 21
 
@@ -158,4 +162,4 @@ Data already saved on a device is regrouped this way the first time the new vers
 
 ## Updating the app later
 
-Upload the new `index.html` over the old one. In `sw.js`, change `VERSION = 'leaves-v21'` to `'leaves-v22'` (and so on), and upload that too, so devices pick up the new version. Data saved on each device is kept.
+Upload the new `index.html` over the old one. In `sw.js`, change `VERSION = 'leaves-v22'` to `'leaves-v23'` (and so on), and upload that too, so devices pick up the new version. Data saved on each device is kept.
