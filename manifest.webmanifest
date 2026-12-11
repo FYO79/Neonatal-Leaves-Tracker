@@ -1,7 +1,7 @@
 {
-  "name": "Neonatal Department Leaves Tracker",
-  "short_name": "Leaves",
-  "description": "Pick any dates to see how many doctors in the neonatal department are on leave, and who.",
+  "name": "Neonatal Department Leave Tracker – Work Plan",
+  "short_name": "Leave & Plan",
+  "description": "Leave tracker and monthly work plan for the neonatal department.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

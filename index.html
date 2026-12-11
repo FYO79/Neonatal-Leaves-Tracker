@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Neonatal Department Leaves Tracker</title>
+<title>Neonatal Department Leave Tracker – Work Plan</title>
 <meta name="description" content="Leave tracker for the neonatal department: pick any dates to see how many doctors are on leave and who they are.">
 <meta name="theme-color" content="#06222e">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Leaves">
+<meta name="apple-mobile-web-app-title" content="Leave & Plan">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -53,7 +53,10 @@ h1,h2,h3{font-family:var(--disp);font-weight:600;letter-spacing:-.02em;line-heig
 <style>
 .top{background:var(--band);color:#e9f6fa;padding-top:max(22px,env(safe-area-inset-top,0px));padding-bottom:24px}
 .top .wrap{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:flex-end;justify-content:space-between}
-.top h1{font-size:clamp(30px,4vw,46px);text-wrap:balance;max-width:16ch}
+.top h1{font-size:clamp(28px,3.6vw,42px);text-wrap:balance;max-width:24ch}
+.secsw{display:flex;gap:6px;margin-top:16px;flex-wrap:wrap}
+.secsw button{min-height:46px;padding:0 20px;border-radius:12px;border:1px solid #2f5d6e;background:transparent;color:#cfe6ee;font:600 17px var(--disp)}
+.secsw button[aria-pressed=true]{background:#eaf6fa;color:#06222e;border-color:#eaf6fa}
 .top p{margin:10px 0 0;color:#a9cbd6;font-size:15px}
 .acts{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .top .btn:not(.pri){background:transparent;color:#e9f6fa;border-color:#2f5d6e}
@@ -63,9 +66,10 @@ h1,h2,h3{font-family:var(--disp);font-weight:600;letter-spacing:-.02em;line-heig
 <header class="band top">
   <div class="wrap">
     <div>
-      <h1>Neonatal Department Leaves Tracker</h1>
+      <h1>Neonatal Department Leave Tracker – Work Plan</h1>
       <p id="sub">November 2026 to December 2027</p>
       <p id="status" role="status"></p>
+      <div class="secsw" role="tablist" aria-label="Sections"><button type="button" data-sec="leave">Leave Tracker</button><button type="button" data-sec="plan">Work Plan</button></div>
     </div>
     <div class="acts">
       <button class="btn" id="addDoc" type="button">Add doctor</button>
@@ -185,6 +189,7 @@ main{padding-top:20px;padding-bottom:40px}
       <label class="fld">To<input type="date" id="qTo"></label>
     </div>
     <div class="pre" id="presets"></div>
+    <div class="pre gbsw"><button class="chip" type="button" data-gb="unit">By unit</button><button class="chip" type="button" data-gb="group">By group</button></div>
   </section>
 
   <section class="res">
@@ -195,7 +200,7 @@ main{padding-top:20px;padding-bottom:40px}
           <dl class="stats" id="stats"></dl>
         </div>
         <div class="side">
-          <p class="cap">Away during these dates, by group</p>
+          <p class="cap" id="gbCap">Away during these dates, by unit</p>
           <div class="gb" id="gb"></div>
         </div>
       </div>
@@ -208,7 +213,7 @@ main{padding-top:20px;padding-bottom:40px}
     <div class="panel who">
       <div class="phead" id="phead"></div>
       <div class="whoh"><div class="wh1"><h2>Who is away<small id="whoR"></small></h2><p class="wnote">Every doctor away on any day of these dates, including leave that started earlier or carries on after. Official = the dates you entered. Actual start = the last working day before the leave; actual return = the first working day after it. In colour when a weekend or public holiday is in between.</p></div><div><button class="lnk" id="copyList" type="button">Copy list</button><button class="lnk" id="printList" type="button">Print</button></div></div>
-      <div class="scroll"><table class="wt stack"><thead><tr><th rowspan="2" class="nm">Doctor</th><th colspan="2" class="grp">Start</th><th colspan="2" class="grp">Return</th><th rowspan="2" class="num">Days</th><th rowspan="2" class="nt">Notes</th></tr><tr><th>Official</th><th>Actual<span class="hs">last working day</span></th><th>Official</th><th>Actual<span class="hs">back to work</span></th></tr></thead><tbody id="whoT"></tbody></table></div>
+      <div class="scroll"><table class="wt stack"><colgroup><col class="cw-n"><col class="cw-d"><col class="cw-d"><col class="cw-d"><col class="cw-d"><col class="cw-x"><col class="cw-t"></colgroup><thead><tr><th rowspan="2" class="nm">Doctor</th><th colspan="2" class="grp">Start</th><th colspan="2" class="grp">Return</th><th rowspan="2" class="num">Days</th><th rowspan="2" class="nt">Notes</th></tr><tr><th>Official</th><th>Actual<span class="hs">last working day</span></th><th>Official</th><th>Actual<span class="hs">back to work</span></th></tr></thead><tbody id="whoT"></tbody></table></div>
     </div>
   </section>
 
@@ -270,6 +275,7 @@ main{padding-top:20px;padding-bottom:40px}
 .gc{padding:14px 14px 8px}
 .gc header{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .gc h3{font-size:20px}
+.uhd{margin:2px 0 4px;font-size:14px;color:var(--mute)}
 .gc h3 small{font:400 14px Inter,sans-serif;color:var(--mute);margin-left:6px}
 .gc ul{list-style:none;margin:6px 0 0;padding:0}
 .gc li button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;width:100%;text-align:left;padding:10px 4px;border:0;border-top:1px solid var(--line);background:transparent;min-height:44px;align-items:center}
@@ -282,6 +288,10 @@ main{padding-top:20px;padding-bottom:40px}
 .gc .st.on{color:var(--pinkt);font-weight:600}
 .gc .none{font-size:14px;color:var(--mute);padding:8px 4px}
 .rule{padding:16px 18px;margin-bottom:14px;font-size:15px}
+.gbsw{margin-left:auto}
+#t-docs .gbsw{margin-left:0}
+body.sec-plan .qrow,body.sec-plan .res,body.sec-plan .tabs{display:none}
+body.sec-plan #t-flow{margin-top:4px}
 .dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
 .dbox{padding:18px;display:flex;flex-direction:column;gap:8px}
 .dbox h3{font-size:20px}
@@ -323,6 +333,64 @@ footer .lnk{font-size:14px}
     <p class="hint">Weeks run Sunday to Saturday. Tap an L to edit that leave, or tap an empty square to add leave starting that Sunday.</p>
   </section>
 
+<style>
+.fbanner{padding:12px 16px;margin:0 0 16px;font-size:15px;border-color:var(--line)}
+.fbanner.pub{background:light-dark(#e8f5e1,#1d3a24);border-color:light-dark(#9fd685,#3d6b33)}
+.fbanner .lnk{min-height:32px;padding:0 4px}
+.sheets{display:grid;gap:26px;justify-items:center}
+.sheet{background:#fff;color:#000;width:min(100%,820px);padding:42px 44px 36px;border-radius:4px;box-shadow:0 2px 14px rgba(6,34,46,.18);font-family:"Times New Roman",Times,serif}
+.shd{text-align:center;margin:0 0 18px}
+.shd p{margin:0;font-weight:700;color:#000}
+.shd .l1{font-size:18px;letter-spacing:.02em;line-height:1.6}
+.shd .l3{font-size:15px;line-height:1.7}
+.shd .ttl{font-size:18px;text-decoration:underline;line-height:1.6}
+.shd .per{font-weight:400;font-size:15px}
+.ed{cursor:pointer}
+.shd .ttl.ed:hover,.ft th.st.ed:hover{background:#eef7fa}
+.ft{width:100%;border-collapse:collapse;table-layout:fixed;margin:0 0 6px;font-size:14.5px;border:1.6px solid #000}
+.ft th,.ft td{border:1px solid #000;padding:3px 6px;text-align:center;vertical-align:middle;color:#000;background:#fff;overflow-wrap:anywhere}
+.ft th{font-weight:700;font-size:13.5px;letter-spacing:.02em}
+.ft th.st{font-size:15px;padding:5px 6px}
+.ft td.fp{font-weight:700;font-size:13px;white-space:normal;word-break:keep-all;overflow-wrap:normal;hyphens:none;padding-left:4px;padding-right:4px;line-height:1.15}
+.ft tr.ed:hover td{background:#eef7fa}
+.ft td.txt{font-style:italic}
+.fadd{display:block;margin:0 0 18px;border:1px dashed #9db8c2;background:#f6fbfc;color:#0b6b7a;border-radius:6px;font:600 14px Inter,system-ui,sans-serif;min-height:34px;padding:0 12px}
+.ft+.fadd{margin-top:4px}
+.sheet .ft:not(:has(+ .fadd)){margin-bottom:18px}
+.sigs{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-top:22px;color:#000;break-inside:avoid}
+.sg{display:flex;flex-direction:column;align-items:center;text-align:center;font-weight:700;font-size:16px;line-height:1.45;min-width:0}
+.sg .sgsp{height:38px}
+.sg span.nm2{font-weight:700}
+.foff{font-size:14px;margin:10px 0 0}
+.ucols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;align-items:start}
+.ft.ul td.un{text-align:left;padding-left:12px}
+.unw{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.uact{display:flex;gap:4px;font-family:Inter,system-ui,sans-serif}
+.uact button{border:1px solid #c9dbe2;background:#f6fbfc;color:#0b6b7a;border-radius:6px;font-size:12.5px;font-weight:600;padding:2px 8px;min-height:28px;white-space:nowrap}
+.uact button[data-urm]{color:#b42318;border-color:#f1c7c2;background:#fff6f5}
+@media(hover:hover){.uact{opacity:.25}.ft.ul tr:hover .uact,.uact:focus-within{opacity:1}}
+.ft .hu{font-weight:700}
+@media(max-width:560px){.ucols{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:700px){#fSheets{overflow-x:auto;justify-items:start;padding-bottom:4px}#fSheets .sheet.form{min-width:600px}.sheet{padding:22px 14px}.ft{font-size:12.5px}.ft th{font-size:11.5px}.shd .l1,.shd .ttl{font-size:15px}}
+</style>
+  <section id="t-flow" role="tabpanel" hidden>
+    <div class="ptools ftools">
+      <div class="mnav" id="fMnav">
+        <button class="btn sq" id="fPrev" type="button" aria-label="Earlier month">‹</button>
+        <label class="fld">Month<select id="fMonth"></select></label>
+        <button class="btn sq" id="fNext" type="button" aria-label="Later month">›</button>
+      </div>
+      <div class="pre fview"><button class="chip" type="button" data-fv="forms">Monthly work plan</button><button class="chip" type="button" data-fv="units">Unit doctors</button></div>
+      <span class="sp"></span>
+      <button class="btn" id="fNew" type="button">Start next month</button>
+      <button class="btn" id="fHead" type="button">Form header</button>
+      <button class="btn" id="fPub" type="button">Publish</button>
+      <button class="btn pri" id="fPrint" type="button">Print A4</button>
+    </div>
+    <div class="panel fbanner" id="fBan"></div>
+    <div class="sheets" id="fSheets"></div>
+  </section>
+
   <section id="t-list" role="tabpanel" hidden>
     <div class="ptools">
       <label class="fld">Search<input id="lq" type="search" placeholder="Name, group or note" autocomplete="off"></label>
@@ -339,6 +407,7 @@ footer .lnk{font-size:14px}
   <section id="t-docs" role="tabpanel" hidden>
     <div class="ptools">
       <span class="sum" id="dsum"></span>
+      <div class="pre gbsw"><button class="chip" type="button" data-gb="unit">By unit</button><button class="chip" type="button" data-gb="group">By group</button></div>
       <span class="sp"></span>
       <button class="btn" id="addGroup" type="button">Add group</button>
       <button class="btn pri" id="addDoc2" type="button">Add doctor</button>
@@ -394,7 +463,7 @@ footer .lnk{font-size:14px}
   </section>
 
   <footer>
-    <span>Version 15 · Data is saved on this device only.</span>
+    <span>Version 21 · Data is saved on this device only.</span>
     <button class="lnk" type="button" data-tab="data" data-go="1">Save and transfer data</button>
   </footer>
  </div>
@@ -416,6 +485,29 @@ dialog h2{font-size:28px}
 #toast button{background:transparent;border:1px solid currentColor;color:inherit;border-radius:8px;min-height:36px;padding:0 12px;font-weight:600}
 @media print{
  @page{size:A4 portrait;margin:12mm}
+ body[data-print=flow] .res,body[data-print=flow] .tabs{display:none!important}
+ body[data-print=flow] #t-flow{display:block!important}
+ body[data-print=flow] .ftools,body[data-print=flow] .fbanner,body[data-print=flow] .fadd{display:none!important}
+ body[data-print=flow] .sheets{display:block}
+ body[data-print=flow] .sheet{box-shadow:none!important;border-radius:0;width:auto;max-width:none;padding:0 2mm!important;margin:0;break-after:page;page-break-after:always}
+ body[data-print=flow] .sheet:last-child{break-after:auto;page-break-after:auto}
+ body[data-print=flow] .shd{margin-bottom:4mm}
+ body[data-print=flow] .shd p{line-height:1.35}
+ body[data-print=flow] .shd .l1,body[data-print=flow] .shd .ttl{font-size:13pt}
+ body[data-print=flow] .shd .l3,body[data-print=flow] .shd .per{font-size:11pt}
+ body[data-print=flow] .ft{font-size:10.5pt;line-height:1.15;margin-bottom:4mm;break-inside:avoid}
+ body[data-print=flow] .ft th{font-size:9.5pt;letter-spacing:0}
+ body[data-print=flow] .ft td.fp{font-size:9.5pt!important;padding-left:1mm;padding-right:1mm}
+ body[data-print=flow] .ft th.st{font-size:11pt}
+ body[data-print=flow] .ft td,body[data-print=flow] .ft th{padding:.9mm 1.5mm;background:#fff!important;color:#000!important}
+ body[data-print=flow] .ft td.txt{font-style:normal}
+ body[data-print=flow] .sigs{margin-top:3mm}
+ body[data-print=flow] .sg{font-size:11.5pt;line-height:1.35}
+ body[data-print=flow] .sg .sgsp{height:12mm}
+ body[data-print=flow] .uact{display:none!important}
+ body[data-print=flow] .fadd-note{display:none!important}
+ body[data-print=flow] .ucols{gap:6mm}
+ body[data-print=flow] .ft.ul{font-size:11pt}
  html,body{background:#fff!important;color:#000!important}
  header.top,.qrow,.big,.tabs,[role=tabpanel],footer,#toast,dialog,.whoh>div:last-child{display:none!important}
  main.band{padding:0!important}
@@ -437,7 +529,12 @@ dialog h2{font-size:28px}
  .wt th{background:#06222e!important;color:#fff!important;font-size:8.5pt}
  .wt th .hs{color:#cfe3ea!important;font-size:7.5pt}
  .wt .gr td{background:#d4e9f0!important;font-size:9.5pt;text-align:left}
- .wt td.dt,.wt td.nm{white-space:nowrap}
+ .wt{table-layout:fixed}
+ .wt col.cw-n{width:17%}.wt col.cw-d{width:14.25%}.wt col.cw-x{width:6%}.wt col.cw-t{width:20%}
+ .wt td.dt{font-size:8pt;padding:3px 2px!important}
+ .wt td.chg{font-weight:600!important}
+ .wt td.dt,.wt td.nm{white-space:normal}
+ .wt td,.wt th{overflow-wrap:anywhere}
  .wt .num,.wt .nm{width:auto!important}
  .wt td.num{font:600 9.5pt Inter,Arial,sans-serif!important}
  .wt td:last-child{min-width:42mm}
@@ -496,6 +593,7 @@ dialog h2{font-size:28px}
     <h2 id="dDt">Add doctor</h2>
     <label class="fld">Name<input id="dName" maxlength="60" autocomplete="off"></label>
     <label class="fld">Group<select id="dGroup"></select></label>
+    <label class="fld">Unit<select id="dUnit"><option value="A">Unit A</option><option value="B">Unit B</option><option value="">Not in a unit</option></select></label>
     <label class="fld" id="dNewW" hidden>New group name<input id="dNew" maxlength="40" autocomplete="off"></label>
     <p class="msg" id="dMsg" aria-live="polite"></p>
     <div class="dact">
@@ -561,6 +659,84 @@ dialog h2{font-size:28px}
   </form>
 </dialog>
 
+<dialog id="dFR">
+  <form id="fFR" novalidate>
+    <h2 id="dFRt">Edit row</h2>
+    <label class="fld">Position<input id="frPos" list="posList" maxlength="30" autocomplete="off" placeholder="Fills in from the doctor"></label>
+    <p class="msg" id="frPosHint">The row goes in its place by position: consultants with consultants, SR with SR, and so on.</p>
+    <datalist id="posList"><option value="CONSULTANT"><option value="SENIOR"><option value="SR"><option value='GP"B"'><option value="REGISTRAR"></datalist>
+    <label class="fld">Doctor<select id="frDoc"></select></label>
+    <label class="fld" id="frNameW" hidden>Name<input id="frName" maxlength="60" autocomplete="off"></label>
+    <p class="msg" id="frAuto"></p>
+    <label class="chk"><input type="checkbox" id="frMan"> Type the leave dates myself for this month</label>
+    <div class="row2" id="frManW" hidden>
+      <label class="fld">Leave from<input id="frF" maxlength="20" autocomplete="off" placeholder="13/12/2026"></label>
+      <label class="fld">Leave to<input id="frT" maxlength="20" autocomplete="off" placeholder="7/1/2027"></label>
+    </div>
+    <label class="fld">Notes<input id="frNote" maxlength="90" autocomplete="off"></label>
+    <label class="fld">Station this month<select id="frSec"></select></label>
+    <p class="msg warn" id="frMsg" aria-live="polite"></p>
+    <div class="dact">
+      <button type="button" class="btn del" id="frDel">Remove row</button>
+      <button type="button" class="btn" id="frUp">Move up</button>
+      <button type="button" class="btn" id="frDown">Move down</button>
+      <button type="button" class="btn" data-close>Cancel</button>
+      <button type="submit" class="btn pri">Save</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dFS">
+  <form id="fFS" novalidate>
+    <h2 id="dFSt">Edit station</h2>
+    <label class="fld">Station name<input id="fsTitle" maxlength="60" autocomplete="off" placeholder="C4 STATION 1"></label>
+    <label class="fld">Belongs to<select id="fsUnit"><option value="A">Unit A</option><option value="B">Unit B</option></select></label>
+    <label class="chk"><input type="checkbox" id="fsPh"> Write POSITION above the first column</label>
+    <p class="msg" id="fsMsg"></p>
+    <div class="dact">
+      <button type="button" class="btn del" id="fsDel">Delete station</button>
+      <button type="button" class="btn" id="fsUp">Move up</button>
+      <button type="button" class="btn" id="fsDown">Move down</button>
+      <button type="button" class="btn" data-close>Cancel</button>
+      <button type="submit" class="btn pri">Save</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dU">
+  <form id="fU" novalidate>
+    <h2 id="dUt">Unit doctor</h2>
+    <label class="fld" id="uDocW">Doctor<select id="uDoc"></select></label>
+    <label class="fld">Unit<select id="uUnit"><option value="A">Unit A</option><option value="B">Unit B</option><option value="">Not in a unit (remove from the list)</option></select></label>
+    <label class="chk"><input type="checkbox" id="uHead"> Head of this unit (shown first)</label>
+    <div class="dact">
+      <button type="button" class="btn" id="uUp">Move up</button>
+      <button type="button" class="btn" id="uDown">Move down</button>
+      <button type="button" class="btn" data-close>Cancel</button>
+      <button type="submit" class="btn pri">Save</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dFP">
+  <form id="fFP" novalidate>
+    <h2>Page title</h2>
+    <label class="fld">Title under WORK FLOW<input id="fpTitle" maxlength="60" autocomplete="off"></label>
+    <div class="dact"><button type="button" class="btn" data-close>Cancel</button><button type="submit" class="btn pri">Save</button></div>
+  </form>
+</dialog>
+
+<dialog id="dFH">
+  <form id="fFH" novalidate>
+    <h2>Form header and signature</h2>
+    <label class="fld">First line<input id="fh1" maxlength="80"></label>
+    <label class="fld">Second line<input id="fh2" maxlength="80"></label>
+    <label class="fld">Third line<input id="fh3" maxlength="80"></label>
+    <div class="row2"><label class="fld">Signature title<input id="fh4" maxlength="60"></label><label class="fld">Signature name<input id="fh5" maxlength="60"></label></div>
+    <div class="dact"><button type="button" class="btn" data-close>Cancel</button><button type="submit" class="btn pri">Save</button></div>
+  </form>
+</dialog>
+
 <dialog id="dR">
   <form id="fR" novalidate>
     <h2>Restore backup?</h2>
@@ -574,6 +750,7 @@ dialog h2{font-size:28px}
 
 <div id="toast" role="status"><span id="toastT"></span><button type="button" id="toastB" hidden>Undo</button></div>
 
+<script type="application/json" id="flowTpl">{"months":[{"month":"2026-11","pages":[{"title":"UNIT A","secs":[{"title":"C3 STATION 1","rows":[{"pos":"CONSULTANT","n":["Anna Bindu John"],"lv":[],"note":""},{"pos":"SENIOR","n":["Mohammed Hafez"],"lv":[{"f":"13/12/2026","t":"14/1/2027"}],"note":""},{"pos":"SR","n":["Fathi Abo El Magd"],"lv":[],"note":""},{"pos":"SR","n":["Khaled Samy"],"lv":[{"f":"27/10/2026","t":"12/11/2026"}],"note":""},{"pos":"GP\"B\"","n":["Omar Fathi"],"lv":[{"f":"1/11/2026","t":"3/12/2026"}],"note":""},{"pos":"REGISTRAR","n":["Mohammed El-Berry"],"lv":[],"note":""},{"pos":"","n":["Gehad Moustafa"],"lv":[],"note":""},{"pos":"","n":["Wafaa El Sayed"],"lv":[],"note":""}],"ph":false,"unit":"A"},{"title":"C3 STATION 2","rows":[{"pos":"CONSULTANT","n":["Yasmeen Al Naqi"],"lv":[],"note":""},{"pos":"CONSULTANT","n":["Mahmoud Salah"],"lv":[],"note":"Till 3/12/2026"},{"pos":"SENIOR","n":["Ahmed Hegazi"],"lv":[],"note":""},{"pos":"SR","n":["Ahmed Azmy"],"lv":[{"f":"20/12/2026","t":"30/12/2026"}],"note":""},{"pos":"SR","n":["Ahmed El-Sayed"],"lv":[{"f":"24/1/2027","t":"4/2/2027"}],"note":""},{"pos":"GP\"B\"","n":["Moustafa Yacoub"],"lv":[],"note":""},{"pos":"REGISTRAR","n":["Ahmed Mostafa"],"lv":[],"note":""},{"pos":"","n":["Mostafa Sobhy"],"lv":[],"note":""}],"ph":false,"unit":"A"},{"title":"C6 STATION 1","rows":[{"pos":"CONSULTANT","n":["Ahmed Tarek"],"lv":[],"note":""},{"pos":"SENIOR","n":["Ghada Abdel Kader"],"lv":[],"note":""},{"pos":"SR","n":["Mohamed Abd Al Raouf"],"lv":[],"note":""},{"pos":"REGISTRAR","n":["Eslam Emara"],"lv":[{"f":"13/12/2026","t":"7/1/2027"}],"note":""},{"pos":"REGISTRAR","n":["Ola Adly"],"lv":[],"note":""},{"pos":"REGISTRAR","n":["Rasha Mahmoud"],"lv":[{"f":"25/10/2026","t":"19/11/2026"}],"note":"M Maatouk will cover work from 01/11 till 19/11"}],"ph":false,"unit":"A"}]},{"title":"UNIT B","secs":[{"title":"C4","rows":[{"pos":"CONSULTANT","n":["Azza Tolba"],"lv":[],"note":""},{"pos":"SENIOR","n":["Samer Sabbour"],"lv":[],"note":""},{"pos":"SR","n":["Mohamed Hosny"],"lv":[],"note":""},{"pos":"SR","n":["Eslam Madbooly"],"lv":[],"note":""},{"pos":"SR","n":["Sherif Al Awady"],"lv":[{"f":"27/12/2026","t":"30/12/2026"}],"note":""},{"pos":"GP\"B\"","n":["Ahmed Abdel Haleem"],"lv":[],"note":""},{"pos":"","n":["Mohamed Farag"],"lv":[{"f":"25/10/2026","t":"12/11/2026"}],"note":""},{"pos":"","n":["Ahmed Samir"],"lv":[{"f":"13/12/2026","t":"30/12/2026"},{"f":"10/1/2027","t":"21/1/2027"}],"note":""},{"pos":"","n":["Mariam Samoeel"],"lv":[],"note":""},{"pos":"","n":["Ahmed El Tayab"],"lv":[],"note":""},{"pos":"REGISTRAR","n":["Shaimaa Sakr"],"lv":[],"note":""},{"pos":"","n":["Mohamed Hamdy"],"lv":[{"f":"8/11/2026","t":"10/12/2026"}],"note":""},{"pos":"","n":["Ahmed Abdo"],"lv":[],"note":""}],"ph":false,"unit":"B"},{"title":"C6 STATION 2-3","rows":[{"pos":"CONSULTANT","n":["Ebtesam Khudir"],"lv":[{"f":"22/11/2026","t":"10/12/2026"}],"note":""},{"pos":"SENIOR","n":["Mahmoud Yehia"],"lv":[{"f":"20/12/2026","t":"30/12/2026"}],"note":""},{"pos":"SR","n":["Mohamed Gomaa"],"lv":[],"note":""},{"pos":"GP\"B\"","n":["Ola Salah"],"lv":[],"note":""},{"pos":"REGISTRAR","n":["Mahmoud Ali"],"lv":[],"note":""},{"pos":"","n":["Mohamed Maatouk"],"lv":[],"note":"Will cover work in C6 S1 from 01/11 till 19/11"},{"pos":"","n":["Ahmed Shahin"],"lv":[],"note":""},{"pos":"","n":["Kareem Baiomy"],"lv":[],"note":""},{"pos":"","n":["Heba Soliman"],"lv":[],"note":""},{"pos":"","n":["Mostafa Ibrahim"],"lv":[],"note":""}],"ph":false,"unit":"B"}]},{"title":"LR/OT & PNW/ANW","secs":[{"title":"LR / OT — NOVEMBER 2026","rows":[{"pos":"SR","n":["Ahmed Taher"],"lv":[],"note":""},{"pos":"REGISTRAR","n":["Mohamed Rabea"],"lv":[],"note":""},{"pos":"REGISTRAR","n":["Ibrahim Abdallah"],"lv":[],"note":""}],"ph":true,"unit":"B"},{"title":"PNW / ANW — NOVEMBER 2026","rows":[{"pos":"CONSULTANT","n":["Ahmed Al Abad"],"lv":[],"note":""},{"pos":"SENIOR","n":["Ghada Hussien"],"lv":[{"f":"27/12/2026","t":"14/1/2027"}],"note":""},{"pos":"REGISTRAR","n":["Bassma Ehab"],"lv":[],"note":""},{"pos":"REGISTRAR","n":["Eman Elzeiny"],"lv":[],"note":""}],"ph":true,"unit":"A"}]}]},{"month":"2026-12","pages":[{"title":"UNIT A","secs":[{"title":"C4 STATION 1","unit":"A","ph":false,"rows":[{"pos":"CONSULTANT","n":["Yasmeen Al Naqi"],"note":"","lv":[{"f":"17/12/2026","t":"7/1/2027"}]},{"pos":"SENIOR","n":["Ahmed Hegazi"],"note":"","lv":[]},{"pos":"SR","n":["Ahmed Azmy"],"note":"","lv":[]},{"pos":"GP\"B\"","n":["Omar Fathi"],"note":"","lv":[{"f":"1/11/2026","t":"3/12/2026"}]},{"pos":"REGISTRAR","n":["Gehad Moustafa"],"note":"","lv":[]},{"pos":"","n":["Mostafa Sobhy"],"note":"","lv":[]}]},{"title":"C4 STATION 2","unit":"A","ph":false,"rows":[{"pos":"CONSULTANT","n":["Anna Bindu John","Anna BJohn"],"note":"","lv":[]},{"pos":"SENIOR","n":["Mohammed Hafez"],"note":"","lv":[{"f":"13/12/2026","t":"14/1/2027"}]},{"pos":"SR","n":["Fathi Abo El Magd"],"note":"","lv":[]},{"pos":"SR","n":["Ahmed Taher"],"note":"","lv":[]},{"pos":"GP\"B\"","n":["Moustafa Yacoub"],"note":"","lv":[]},{"pos":"REGISTRAR","n":["Wafaa El Sayed"],"note":"","lv":[]},{"pos":"","n":["Mohamed Rabea"],"note":"","lv":[]}]},{"title":"C6 STATION 2 & 3","unit":"A","ph":false,"rows":[{"pos":"CONSULTANT","n":["Anna Bindu John","Anna BJohn"],"note":"","lv":[]},{"pos":"SR","n":["Mohamed Abd Al Raouf"],"note":"","lv":[]},{"pos":"SR","n":["Ahmed Saeed","Ahmed El-Sayed"],"note":"","lv":[]},{"pos":"SR","n":["Khaled Samy"],"note":"","lv":[]},{"pos":"REGISTRAR","n":["Mohamed El Berry"],"note":"","lv":[]},{"pos":"REGISTRAR","n":["Eslam Emara"],"note":"","lv":[{"f":"13/12/2026","t":"7/1/2027"}]},{"pos":"REGISTRAR","n":["Mohamed Matouk"],"note":"Unit B","lv":[]},{"pos":"REGISTRAR","n":["Ahmed Mostafa"],"note":"","lv":[]},{"pos":"REGISTRAR","n":["Mohamed Hamdy"],"note":"Unit B","lv":[{"f":"8/11/2026","t":"10/12/2026"}]},{"pos":"REGISTRAR","n":["Ola Adly"],"note":"","lv":[]}]}]},{"title":"UNIT B","secs":[{"title":"C3 STATION 1","unit":"B","ph":false,"rows":[{"pos":"CONSULTANT","n":["Azza Tolba"],"note":"","lv":[]},{"pos":"SENIOR","n":["Samer Sabour"],"note":"","lv":[]},{"pos":"SR","n":["Sherif Al Awady"],"note":"","lv":[{"f":"3/12/2026","t":"10/12/2026"}]},{"pos":"GP\"B\"","n":["Ahmed Abdel Haleem"],"note":"","lv":[]},{"pos":"GP\"B\"","n":["Mohamed Farag"],"note":"","lv":[]},{"pos":"GP\"B\"","n":["Ola Salah"],"note":"","lv":[]},{"pos":"REGISTRAR","n":["Ahmed Shahin"],"note":"Backup for LR","lv":[]},{"pos":"REGISTRAR","n":["Heba Soliman"],"note":"","lv":[]},{"pos":"REGISTRAR","n":["Eman Elzeiny"],"note":"","lv":[]}]},{"title":"C3 STATION 2","unit":"B","ph":false,"rows":[{"pos":"CONSULTANT","n":["Azza Tolba"],"note":"","lv":[]},{"pos":"SENIOR","n":["Mahmoud Yehia"],"note":"","lv":[{"f":"20/12/2026","t":"30/12/2026"}]},{"pos":"SENIOR","n":["Ghada Hussien"],"note":"","lv":[{"f":"20/12/2026","t":"7/1/2027"}]},{"pos":"SR","n":["Mohamed Gomaa"],"note":"","lv":[]},{"pos":"GP\"B\"","n":["Ahmed Samir"],"note":"","lv":[{"f":"27/12/2026","t":"30/12/2026"}]},{"pos":"GP\"B\"","n":["Mariam Samoeel"],"note":"","lv":[]},{"pos":"REGISTRAR","n":["Mahmoud Ali"],"note":"","lv":[]},{"pos":"REGISTRAR","n":["Bassma Ehab"],"note":"","lv":[]}]},{"title":"C6 STATION 1","unit":"B","ph":false,"rows":[{"pos":"CONSULTANT","n":["Ebtesam Khudir"],"note":"","lv":[{"f":"22/11/2026","t":"10/12/2026"}]},{"pos":"SR","n":["Islam Madbouly"],"note":"","lv":[]},{"pos":"GP\"B\"","n":["Ahmed El Tayab"],"note":"","lv":[]},{"pos":"REGISTRAR","n":["Shaimaa Sakr"],"note":"","lv":[]},{"pos":"","n":["Ahmed Abdo"],"note":"","lv":[]}]}]},{"title":"LR/OT & PNW/ANW","secs":[{"title":"LR / D3 & MOT — UNIT B","unit":"B","ph":true,"rows":[{"pos":"CONSULTANT","n":["Ahmed Al Abad"],"note":"","lv":[{"f":"13/12/2026","t":"Jan-27"}]},{"pos":"SR","n":["Mohamed Hosni"],"note":"","lv":[]},{"pos":"REGISTRAR","n":["Mostafa Ibrahim"],"note":"LR D3","lv":[]},{"pos":"REGISTRAR","n":["Kareem Baiomy"],"note":"MOT","lv":[]}]},{"title":"PNW / ANW — UNIT A","unit":"A","ph":true,"rows":[{"pos":"CONSULTANT","n":["Ahmed Tarek"],"note":"Designated for ANW & LR counseling from 13/12","lv":[]},{"pos":"SENIOR","n":["Ghada Abdel Kader"],"note":"","lv":[]},{"pos":"REGISTRAR","n":["Ibrahim Abdullah","Ibrahim Abdallah"],"note":"","lv":[]},{"pos":"REGISTRAR","n":["Rasha Mahmoud"],"note":"","lv":[]}]}]}]}]}</script>
 <script type="application/json" id="seed">{"v":4,"period":{"from":"2026-11-01","to":"2027-12-31"},"groups":["Consultants","Group A","Group B","Group C","Group D","Group E","Other"],"doctors":[{"id":"d1","name":"Ahmed Al Abad","group":"Consultants"},{"id":"d2","name":"Ahmed Tarek","group":"Consultants"},{"id":"d3","name":"Anna BJohn","group":"Consultants"},{"id":"d5","name":"Ebtesam Khudir","group":"Consultants"},{"id":"d6","name":"Azza Tolba","group":"Consultants"},{"id":"d7","name":"Yasmeen Al Naqi","group":"Consultants"},{"id":"d8","name":"Mahmoud Yehia","group":"Group A"},{"id":"d9","name":"Ghada Hussien","group":"Group A"},{"id":"d10","name":"Ahmed Hegazi","group":"Group A"},{"id":"d11","name":"Mohammed Hafez","group":"Group A"},{"id":"d12","name":"Ghada Abdel Kader","group":"Group A"},{"id":"d13","name":"Samer Sabbour","group":"Group A"},{"id":"d14","name":"Fathi Abo El Magd","group":"Group A"},{"id":"d15","name":"Ahmed Azmy","group":"Group A"},{"id":"d16","name":"Mohamed Hosny","group":"Group A"},{"id":"d17","name":"Mohamed Gomaa","group":"Group A"},{"id":"d18","name":"Mohamed Abd Al Raouf","group":"Group A"},{"id":"d19","name":"Ahmed El-Sayed","group":"Group A"},{"id":"d20","name":"Ahmed Taher","group":"Group A"},{"id":"d21","name":"Khaled Samy","group":"Group A"},{"id":"d22","name":"Eslam Madbooly","group":"Group A"},{"id":"d23","name":"Sherif Al Awady","group":"Group A"},{"id":"d24","name":"Ahmed Abdel Haleem","group":"Group B"},{"id":"d25","name":"Mohamed Farag","group":"Group B"},{"id":"d26","name":"Ahmed Samir","group":"Group B"},{"id":"d27","name":"Mariam Samoeel","group":"Group B"},{"id":"d28","name":"Ola Salah","group":"Group B"},{"id":"d29","name":"Moustafa Yacoub","group":"Group B"},{"id":"d30","name":"Omar Fathi","group":"Group B"},{"id":"d31","name":"Ahmed El Tayab","group":"Group C"},{"id":"d32","name":"Mohammed El-Berry","group":"Group C"},{"id":"d33","name":"Mahmoud Ali","group":"Group C"},{"id":"d34","name":"Gehad Moustafa","group":"Group C"},{"id":"d35","name":"Eslam Emara","group":"Group C"},{"id":"d36","name":"Wafaa El Sayed","group":"Group C"},{"id":"d37","name":"Mohamed Maatouk","group":"Group C"},{"id":"d38","name":"Mohamed Rabea","group":"Group D"},{"id":"d39","name":"Bassma Ehab","group":"Group D"},{"id":"d40","name":"Ahmed Mostafa","group":"Group D"},{"id":"d41","name":"Heba Soliman","group":"Group D"},{"id":"d42","name":"Ahmed shahin","group":"Group D"},{"id":"d43","name":"kareem baiomy","group":"Group E"},{"id":"d44","name":"Mostafa ibrahim","group":"Group D"},{"id":"d45","name":"Ibrahim Abdallah","group":"Group D"},{"id":"d46","name":"Shaimaa Sakr","group":"Group E"},{"id":"d47","name":"Eman Elzeiny","group":"Group E"},{"id":"d48","name":"Mohamed Hamdy","group":"Group E"},{"id":"d49","name":"Ola Adly","group":"Group E"},{"id":"d50","name":"Mostafa Sobhy","group":"Group E"},{"id":"d51","name":"Ahmed Abdo","group":"Group E"},{"id":"d52","name":"Rasha Mahmoud","group":"Group E"},{"id":"d53","name":"MONA ALASUMAIE","group":"Other"},{"id":"d54","name":"Parakkal XCyril","group":"Other"}],"leaves":[{"id":"l1","doc":"d8","from":"2026-12-20","to":"2026-12-30","note":""},{"id":"l2","doc":"d9","from":"2026-12-20","to":"2027-01-07","note":""},{"id":"l3","doc":"d11","from":"2026-12-13","to":"2027-01-14","note":""},{"id":"l4","doc":"d13","from":"2027-02-28","to":"2027-03-09","note":""},{"id":"l5","doc":"d14","from":"2027-02-28","to":"2027-03-09","note":""},{"id":"l6","doc":"d18","from":"2027-02-07","to":"2027-02-18","note":""},{"id":"l7","doc":"d21","from":"2026-10-27","to":"2026-11-12","note":""},{"id":"l8","doc":"d23","from":"2026-12-06","to":"2026-12-10","note":""},{"id":"l9","doc":"d24","from":"2027-02-28","to":"2027-03-08","note":""},{"id":"l10","doc":"d25","from":"2026-10-25","to":"2026-11-12","note":""},{"id":"l11","doc":"d26","from":"2026-12-27","to":"2027-01-03","note":""},{"id":"l12","doc":"d27","from":"2027-01-04","to":"2027-01-07","note":""},{"id":"l13","doc":"d30","from":"2026-11-01","to":"2026-12-03","note":""},{"id":"l14","doc":"d31","from":"2027-01-17","to":"2027-01-28","note":""},{"id":"l15","doc":"d33","from":"2027-03-07","to":"2027-03-18","note":""},{"id":"l16","doc":"d36","from":"2027-01-03","to":"2027-01-17","note":""},{"id":"l17","doc":"d37","from":"2027-01-31","to":"2027-02-11","note":""},{"id":"l18","doc":"d38","from":"2027-01-17","to":"2027-02-18","note":""},{"id":"l19","doc":"d39","from":"2027-01-17","to":"2027-02-18","note":""},{"id":"l20","doc":"d41","from":"2027-03-07","to":"2027-03-18","note":""},{"id":"l21","doc":"d48","from":"2026-11-08","to":"2026-12-10","note":""},{"id":"l22","doc":"d50","from":"2027-03-21","to":"2027-04-15","note":""},{"id":"l23","doc":"d52","from":"2026-10-25","to":"2026-11-19","note":""}],"saved":null,"holidays":[{"id":"h1","name":"New Year's Day","from":"2027-01-03","to":"2027-01-03","expected":false},{"id":"h2","name":"Isra and Mi'raj","from":"2027-01-07","to":"2027-01-07","expected":true},{"id":"h3","name":"National Day and Liberation Day","from":"2027-02-25","to":"2027-02-26","expected":false},{"id":"h4","name":"Eid al-Fitr","from":"2027-03-10","to":"2027-03-12","expected":true},{"id":"h5","name":"Arafat Day and Eid al-Adha","from":"2027-05-16","to":"2027-05-19","expected":true},{"id":"h6","name":"Islamic New Year","from":"2027-06-06","to":"2027-06-06","expected":true},{"id":"h7","name":"Prophet's Birthday","from":"2027-08-15","to":"2027-08-15","expected":true},{"id":"h8","name":"Isra and Mi'raj","from":"2027-12-26","to":"2027-12-26","expected":true}]}</script>
 <script>
 {
@@ -583,6 +760,16 @@ const clone=o=>JSON.parse(JSON.stringify(o));
 const valid=x=>!!(x&&Array.isArray(x.doctors)&&Array.isArray(x.leaves)&&Array.isArray(x.groups)&&x.period&&x.period.from);
 const SEED=JSON.parse($('#seed').textContent);
 let S=null,fromStore=false;
+const FLOW_TPLS=JSON.parse(document.getElementById('flowTpl').textContent).months;
+const NVAR={mohammed:'mohamed',moustafa:'mostafa',islam:'eslam',hosni:'hosny',matouk:'maatouk',abdullah:'abdallah',sabour:'sabbour',madbouly:'madbooly',saeed:'sayed'};
+const norm=s=>String(s).toLowerCase().replace(/[^a-z\s]/g,' ').split(/\s+/).filter(w=>w&&w!=='al'&&w!=='el').map(w=>NVAR[w]||w).join('');
+let uidN=0;const fid=p=>p+Date.now().toString(36).slice(-4)+(uidN++).toString(36)+Math.random().toString(36).slice(2,5);
+function flowFromTpl(doctors,t){t=t||FLOW_TPLS[FLOW_TPLS.length-1];const frozen={};
+  const pages=t.pages.map(pg=>({id:fid('p'),title:pg.title,secs:pg.secs.map(sc=>({id:fid('s'),title:sc.title,unit:sc.unit,ph:!!sc.ph,rows:sc.rows.map(r=>{
+    let doc=null;for(const n of r.n){const k=norm(n);const d=doctors.find(d=>norm(d.name)===k);if(d){doc=d.id;break}}
+    const row={id:fid('r'),pos:r.pos,doc,name:doc?'':r.n[0],note:r.note||'',lm:false,lv:[]};
+    frozen[row.id]=(r.lv||[]).map(x=>({f:x.f,t:x.t}));return row})}))}));
+  return{pages,frozen}}
 function migrate(x){
   if((x.v||1)<2){
     const map={'Group A':'Group A','Group B':'Group A','Group C':'Group B','Group D':'Group C','Group E':'Group D','Group F':'Group E','Group G':'Group F'};
@@ -598,9 +785,30 @@ function migrate(x){
     x.v=3}
   if(x.v<4){const gone=new Set(x.doctors.filter(d=>String(d.name).trim().toLowerCase()==='mahmoud salah').map(d=>d.id));
     x.doctors=x.doctors.filter(d=>!gone.has(d.id));x.leaves=x.leaves.filter(l=>!gone.has(l.doc));x.v=4}
+  if(x.v<5){const rn={'kareem baiomy':'Kareem Baiomy','Ahmed shahin':'Ahmed Shahin','Mostafa ibrahim':'Mostafa Ibrahim','Anna BJohn':'Anna Bindu John','Parakkal XCyril':'Parakkal Xavier Cyril','MONA ALASUMAIE':'Mona Alasumaie'};
+    for(const d of x.doctors)if(rn[d.name])d.name=rn[d.name];
+    if(!x.form)x.form={l1:'WOMEN AND CHILDREN HOSPITAL',l2:'DEPARTMENT OF NEONATOLOGY',l3:'WORK FLOW',sig1:'Head of Department',sig2:'Dr. Salman Al Towala'};
+    if(!x.flows){x.flows={};for(const t of FLOW_TPLS){const b=flowFromTpl(x.doctors,t);x.flows[t.month]={status:'published',published:null,pages:b.pages,frozen:b.frozen}}}
+    x.v=5}
+  if(x.v<6){
+    if(!x.units){const U={A:[],B:[]},seen={},PO=['CONSULTANT','SENIOR','SR','GP"B"','REGISTRAR'];const ks=Object.keys(x.flows||{}).sort();const fl=ks.length?x.flows[ks[ks.length-1]]:null;let n=0;
+      if(fl)for(const pg of fl.pages)for(const sc of pg.secs){let last='';for(const r of sc.rows){const pos=(r.pos||'').trim()||last;last=pos;if(!r.doc||seen[r.doc])continue;
+        const u=/unit\s*b/i.test(r.note||'')?'B':/unit\s*a/i.test(r.note||'')?'A':(sc.unit==='B'?'B':'A');const o=PO.indexOf(pos);seen[r.doc]={u,o:o<0?9:o,i:n++}}}
+      for(const id of Object.keys(seen))U[seen[id].u].push(id);
+      for(const u of['A','B'])U[u].sort((a,b)=>seen[a].o-seen[b].o||seen[a].i-seen[b].i);
+      const hd=nm=>{const d=x.doctors.find(d=>norm(d.name)===norm(nm));return d?d.id:null};
+      x.units=U;x.unitHead={A:hd('Anna Bindu John'),B:hd('Azza Tolba')}}
+    x.v=6}
+  if(x.v<7){const ORD={"A": ["Anna Bindu John", "Ahmed Tarek", "Yasmeen Al Naqi", "Ahmed Hegazi", "Mohammed Hafez", "Fathi Abo El Magd", "Ahmed Azmy", "Ghada Abdel Kader", "Mohamed Abd Al Raouf", "Ahmed El-Sayed", "Ahmed Taher", "Khaled Samy", "Moustafa Yacoub", "Omar Fathi", "Mohammed El-Berry", "Gehad Moustafa", "Eslam Emara", "Wafaa El Sayed", "Mohamed Rabea", "Ahmed Mostafa", "Ibrahim Abdallah", "Ola Adly", "Mostafa Sobhy", "Rasha Mahmoud", "Parakkal Xavier Cyril", "Mona Alasumaie"], "B": ["Azza Tolba", "Ahmed Al Abad", "Ebtesam Khudir", "Mahmoud Yehia", "Ghada Hussien", "Mohamed Hosny", "Samer Sabbour", "Mohamed Gomaa", "Eslam Madbooly", "Sherif Al Awady", "Ahmed Abdel Haleem", "Mohamed Farag", "Ahmed Samir", "Mariam Samoeel", "Ola Salah", "Ahmed El Tayab", "Mahmoud Ali", "Mohamed Maatouk", "Bassma Ehab", "Ahmed Shahin", "Heba Soliman", "Mostafa Ibrahim", "Shaimaa Sakr", "Eman Elzeiny", "Mohamed Hamdy", "Ahmed Abdo"]};
+    const byN=n=>{const k=norm(n);const d=x.doctors.find(d=>norm(d.name)===k);return d?d.id:null};
+    if(!x.units)x.units={A:[],B:[]};
+    for(const u of['A','B']){const ids=ORD[u].map(byN).filter(Boolean),o=u==='A'?'B':'A';
+      x.units[o]=(x.units[o]||[]).filter(id=>!ids.includes(id));
+      x.units[u]=[...ids,...(x.units[u]||[]).filter(id=>!ids.includes(id))]}
+    x.v=7}
   return x}
 try{const x=JSON.parse(localStorage.getItem(KEY)||'null');if(valid(x)){S=migrate(x);fromStore=true}}catch(e){}
-if(!S)S=clone(SEED);
+if(!S)S=migrate(clone(SEED));
 if(!Array.isArray(S.holidays))S.holidays=clone(SEED.holidays||[]);
 
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -630,17 +838,25 @@ const isWD=s=>{const g=P(s).getDay();return g!==5&&g!==6&&!HOL.has(s)};
 function eff(from,to){let a=add(from,-1),i=0;while(!isWD(a)&&i++<90)a=add(a,-1);let b=add(to,1);i=0;while(!isWD(b)&&i++<90)b=add(b,1);return{from:add(a,1),to:add(b,-1),last:a,back:b}}
 function derive(){
   DM={};for(const d of S.doctors)DM[d.id]=d;
+  if(!S.units)S.units={A:[],B:[]};if(!S.unitHead)S.unitHead={A:null,B:null};
+  for(const u of['A','B']){S.units[u]=(S.units[u]||[]).filter(id=>DM[id]);if(S.unitHead[u]&&!DM[S.unitHead[u]])S.unitHead[u]=null}
   HOL=new Set();HN={};
   for(const h of S.holidays){let d=h.from,i=0;while(d<=h.to&&i++<60){HOL.add(d);HN[d]=h.name;d=add(d,1)}}
   EF=new Map();for(const l of S.leaves)EF.set(l.id,eff(l.from,l.to));
 }
 const LV=()=>S.leaves.filter(l=>DM[l.doc]);
+let BK=[],BI={},BO={};
+function bucketIndex(){const byG=(ui.gb||'unit')==='group';
+  if(byG)BK=S.groups.map((g,i)=>({label:g,gi:i,ids:S.doctors.filter(d=>d.group===g).map(d=>d.id)}));
+  else{const A=unitList('A'),B=unitList('B'),inU=new Set([...A,...B]);BK=[{label:'Unit A',unit:'A',ids:A},{label:'Unit B',unit:'B',ids:B},{label:'Not in a unit',unit:'',ids:S.doctors.filter(d=>!inU.has(d.id)).map(d=>d.id)}]}
+  BI={};BO={};BK.forEach((b,i)=>b.ids.forEach((id,j)=>{if(!(id in BI)){BI[id]=i;BO[id]=j}}))}
+const bcmp=(a,b)=>((BI[a]??99)-(BI[b]??99))||((BO[a]??0)-(BO[b]??0));
 const gi=g=>{const i=S.groups.indexOf(g);return i<0?999:i};
 function countOn(d){const s=new Set();for(const l of LV()){const e=EF.get(l.id);if(e.from<=d&&e.to>=d)s.add(l.doc)}return s.size}
 function awayIn(a,b){return LV().filter(l=>{const e=EF.get(l.id);return e.from<=b&&e.to>=a})}
 
 /* UI state */
-let ui={from:TODAY,to:add(TODAY,6),tab:'plan',pm:null,ps:6,only:false,lq:'',lf:'up'};
+let ui={from:TODAY,to:add(TODAY,6),tab:'plan',pm:null,ps:6,only:false,lq:'',lf:'up',fm:null,fv:'forms',sec:'leave',gb:'unit'};
 try{Object.assign(ui,JSON.parse(localStorage.getItem(UIKEY)||'{}'))}catch(e){}
 if(![0,3,6].includes(+ui.ps))ui.ps=6;
 try{const s=JSON.parse(sessionStorage.getItem(UIKEY)||'null');if(s){ui.from=s.from;ui.to=s.to}else{ui.from=TODAY;ui.to=add(TODAY,6)}}catch(e){}
@@ -692,14 +908,15 @@ function renderQuery(){
   $('#stats').innerHTML=st.map(([t,v,s])=>`<div><dt>${t}</dt><dd>${esc(v)}<small>${esc(s)}</small></dd></div>`).join('');
   const key=a+'|'+b;if(selKey!==key){selKey=key;selDay=mx[0]}
   drawCal(a,b,per);
-  $('#gb').innerHTML=S.groups.map(g=>{const tot=S.doctors.filter(d=>d.group===g).length;if(!tot)return'';const off=[...docs].filter(id=>DM[id].group===g).length;return`<div class="g${off?' hot':''}"><b title="${esc(g)}">${esc(g)}</b><em>${off} of ${tot}</em><span class="m"><i style="width:${off/tot*100}%"></i></span></div>`}).join('');
-  const items=ls.slice().sort((x,y)=>gi(DM[x.doc].group)-gi(DM[y.doc].group)||x.from.localeCompare(y.from)||DM[x.doc].name.localeCompare(DM[y.doc].name));
+  bucketIndex();for(const c of document.querySelectorAll('[data-gb]'))c.setAttribute('aria-pressed',c.dataset.gb===(ui.gb||'unit'));$('#gbCap').textContent='Away during these dates, by '+((ui.gb||'unit')==='group'?'group':'unit');
+  $('#gb').innerHTML=BK.map(bk=>{const g=bk.label,tot=bk.ids.length;if(!tot)return'';const off=bk.ids.filter(id=>docs.has(id)).length;return`<div class="g${off?' hot':''}"><b title="${esc(g)}">${esc(g)}</b><em>${off} of ${tot}</em><span class="m"><i style="width:${off/tot*100}%"></i></span></div>`}).join('');
+  const items=ls.slice().sort((x,y)=>bcmp(x.doc,y.doc)||x.from.localeCompare(y.from));
   lastWho=items;
   $('#whoR').textContent=fR(a,b);
-  $('#phead').innerHTML=`<span><b>Neonatal Department Leaves Tracker</b><br>${n} of ${N} doctors away · ${pl(days,'day')}</span><span>Printed ${esc(fW(TODAY))} ${P(TODAY).getFullYear()}</span>`;
+  $('#phead').innerHTML=`<span><b>Neonatal Department Leave Tracker</b><br>${n} of ${N} doctors away · ${pl(days,'day')}</span><span>Printed ${esc(fW(TODAY))} ${P(TODAY).getFullYear()}</span>`;
   let h='',g=null;
   for(const l of items){const d=DM[l.doc],e=EF.get(l.id);
-    if(d.group!==g){g=d.group;const k=[...docs].filter(id=>DM[id].group===g).length,tot=S.doctors.filter(x=>x.group===g).length;h+=`<tr class="gr"><td colspan="7">${esc(g)}<span>${k} of ${tot} away</span></td></tr>`}
+    if(BI[l.doc]!==g){g=BI[l.doc];const bk=BK[g]||{label:'',ids:[]};const k=bk.ids.filter(id=>docs.has(id)).length;h+=`<tr class="gr"><td colspan="7">${esc(bk.label)}<span>${k} of ${bk.ids.length} away</span></td></tr>`}
     const ld=dd(l.from,l.to)+1;const oa=e.from>a?e.from:a,ob=e.to<b?e.to:b,od=dd(oa,ob)+1;
     let tags='';
     if(l.to<a)tags+=`<span class="tg">leave ended ${esc(fW(l.to))}, back ${esc(fW(e.back))}</span>`;
@@ -709,13 +926,14 @@ function renderQuery(){
     h+=`<tr data-lv="${esc(l.id)}" tabindex="0"><td class="nm" data-l="Doctor"><b>${esc(d.name)}</b></td><td class="dt" data-l="Start, official">${esc(fWY(l.from))}</td><td class="dt${e.last!==add(l.from,-1)?' chg':''}" data-l="Start, actual (last working day)">${esc(fWY(e.last))}</td><td class="dt" data-l="Return, official">${esc(fWY(offR))}</td><td class="dt${e.back!==add(l.to,1)?' chg':''}" data-l="Return, actual">${esc(fWY(e.back))}</td><td class="num" data-l="Days">${ld}</td><td data-l="Notes">${notesHTML(l)}</td></tr>`}
   $('#whoT').innerHTML=h||`<tr><td colspan="7" class="empty">Nobody is away on these dates. All ${N} doctors are available.</td></tr>`;
 }
-function dayList(d){const ls=LV().filter(l=>{const e=EF.get(l.id);return e.from<=d&&e.to>=d}).sort((x,y)=>gi(DM[x.doc].group)-gi(DM[y.doc].group)||DM[x.doc].name.localeCompare(DM[y.doc].name));
+function dayList(d){const ls=LV().filter(l=>{const e=EF.get(l.id);return e.from<=d&&e.to>=d}).sort((x,y)=>bcmp(x.doc,y.doc));
   const seen=new Set(),out=[];for(const l of ls){if(seen.has(l.doc))continue;seen.add(l.doc);out.push({l,name:DM[l.doc].name,adj:d<l.from||d>l.to})}return out}
 const cap1=w=>w?w.charAt(0).toUpperCase()+w.slice(1):'';
 function shortNames(list){const parts=list.map(x=>String(x.name).trim().split(/\s+/));
   const mk=(p,k)=>p.length<2?cap1(p[0]):cap1(p[0])+' '+(k>=p[1].length?cap1(p[1]):cap1(p[1].slice(0,k))+'.');
   const out=parts.map(p=>mk(p,1));
-  for(let k=2;k<6;k++){const dup=out.map((t,i)=>out.filter(x=>x===t).length>1);if(!dup.some(Boolean))break;parts.forEach((p,i)=>{if(dup[i])out[i]=mk(p,k)})}
+  const sk=t=>t.toLowerCase().replace(/mohammed/g,'mohamed').replace(/moustafa/g,'mostafa');
+  for(let k=2;k<6;k++){const dup=out.map((t,i)=>out.filter(x=>sk(x)===sk(t)).length>1);if(!dup.some(Boolean))break;parts.forEach((p,i)=>{if(dup[i])out[i]=mk(p,k)})}
   return out}
 function drawCal(a,b,per){
   const days=per.length,mxv=Math.max(1,...per.map(p=>p[1]));const cnt=d=>per[dd(a,d)][1];
@@ -743,7 +961,7 @@ function drawCal(a,b,per){
   drawDay();
 }
 function drawDay(){const d=selDay,el=$('#calD');if(!el)return;if(!d||d<ui.from||d>ui.to){el.innerHTML='';return}
-  const ls=LV().filter(l=>{const e=EF.get(l.id);return e.from<=d&&e.to>=d}).sort((x,y)=>gi(DM[x.doc].group)-gi(DM[y.doc].group)||DM[x.doc].name.localeCompare(DM[y.doc].name));
+  const ls=LV().filter(l=>{const e=EF.get(l.id);return e.from<=d&&e.to>=d}).sort((x,y)=>bcmp(x.doc,y.doc));
   const n=new Set(ls.map(l=>l.doc)).size;
   const kind=x=>HOL.has(x)?'holiday':'weekend';
   el.innerHTML=`<p><b>${esc(fW(d))} ${P(d).getFullYear()}</b>${HN[d]?' · '+esc(HN[d]):''} · ${n} away, ${S.doctors.length-n} available</p>`+(ls.length?`<div class="dl">${ls.map(l=>{const dc=DM[l.doc],e=EF.get(l.id);const why=d<l.from?kind(d)+' before leave':d>l.to?kind(d)+' after leave':'on leave';return`<button type="button" class="nmc" data-lv="${esc(l.id)}"><b style="color:${why==='on leave'?'var(--onl)':'var(--adjc)'}">${esc(dc.name)}</b> <span>${esc(dc.group)} · ${why} · back ${esc(fW(e.back))}</span></button>`}).join('')}</div>`:'<p class="nil">Nobody is away on this day.</p>')}
@@ -774,7 +992,7 @@ function renderPlan(){
   const lvOf=id=>S.leaves.filter(l=>l.doc===id);
   const totW=id=>{const ls=lvOf(id);return AW.filter(w=>ls.some(l=>l.from<=add(w,6)&&l.to>=w)).length};
   let rows=0;
-  for(const g of S.groups){let ds=S.doctors.filter(d=>d.group===g);
+  bucketIndex();for(const bk of BK){const g=bk.label;let ds=bk.ids.map(id=>DM[id]).filter(Boolean);
     if(ui.only)ds=ds.filter(d=>lvOf(d.id).some(l=>{const e=EF.get(l.id);return e.from<=add(weeks[weeks.length-1],6)&&e.to>=weeks[0]}));
     if(!ds.length)continue;
     h+=`<tr class="gr"><th class="sn" colspan="2">${esc(g)}<span>${pl(ds.length,'doctor')}</span></th><td colspan="${weeks.length}"></td></tr>`;
@@ -807,13 +1025,15 @@ function renderList(){
 
 /* doctors */
 function renderDocs(){
-  $('#dsum').textContent=`${pl(S.doctors.length,'doctor')} in ${pl(S.groups.length,'group')}`;
-  $('#dg').innerHTML=S.groups.map((g,i)=>{const ds=S.doctors.filter(d=>d.group===g);
-    return`<div class="panel gc"><header><h3>${esc(g)}<small>${ds.length}</small></h3><button class="lnk" type="button" data-gi="${i}">Rename</button></header><ul>${ds.map(d=>{
+  bucketIndex();const byG=(ui.gb||'unit')==='group';$('#addGroup').hidden=!byG;
+  $('#dsum').textContent=byG?`${pl(S.doctors.length,'doctor')} in ${pl(S.groups.length,'group')}`:`${pl(S.doctors.length,'doctor')} · Unit A ${BK[0].ids.length} · Unit B ${BK[1].ids.length}`;
+  $('#dg').innerHTML=BK.map((bk,i)=>{const g=bk.label,ds=bk.ids.map(id=>DM[id]).filter(Boolean);if(!byG&&!bk.unit&&!ds.length)return'';
+    const hd=!byG&&bk.unit&&S.unitHead[bk.unit]&&DM[S.unitHead[bk.unit]]?`<p class="uhd">Head of Unit: ${esc(DM[S.unitHead[bk.unit]].name)}</p>`:'';
+    return`<div class="panel gc"><header><h3>${esc(g)}<small>${ds.length}</small></h3>${byG?`<button class="lnk" type="button" data-gi="${bk.gi}">Rename</button>`:''}</header>${hd}<ul>${ds.map(d=>{
       const ls=S.leaves.filter(l=>l.doc===d.id).sort((x,y)=>x.from.localeCompare(y.from));
       const cur=ls.find(l=>{const e=EF.get(l.id);return e.from<=TODAY&&e.to>=TODAY});const nx=ls.find(l=>EF.get(l.id).from>TODAY);
       const st=cur?`<span class="st on">Away, back ${esc(fW(EF.get(cur.id).back))}</span>`:nx?`<span class="st">Next leave ${esc(fD(nx.from))}</span>`:'<span class="st">No leave planned</span>';
-      return`<li class="dr"><button type="button" data-dc="${esc(d.id)}"><span>${esc(d.name)}</span>${st}</button><button type="button" class="rm" data-rm="${esc(d.id)}" aria-label="Remove ${esc(d.name)}">Remove</button></li>`}).join('')||'<li class="none">No doctors yet</li>'}</ul><button class="lnk" type="button" data-addg="${i}">Add doctor here</button></div>`}).join('');
+      return`<li class="dr"><button type="button" data-dc="${esc(d.id)}"><span>${esc(d.name)}</span>${st}</button><button type="button" class="rm" data-rm="${esc(d.id)}" aria-label="Remove ${esc(d.name)}">Remove</button></li>`}).join('')||'<li class="none">No doctors yet</li>'}</ul>${byG?`<button class="lnk" type="button" data-addg="${bk.gi}">Add doctor here</button>`:(bk.unit?`<button class="lnk" type="button" data-addu="${bk.unit}">Add doctor to ${esc(g)}</button>`:'')}</div>`}).join('');
 }
 
 /* holidays */
@@ -823,16 +1043,102 @@ function renderHols(){
   $('#htb').innerHTML=hs.map(h=>`<tr class="${h.to<TODAY?'past':''}"><td data-l="Holiday"><b>${esc(h.name)}</b></td><td class="dt" data-l="From">${esc(fW(h.from))} ${P(h.from).getFullYear()}</td><td class="dt" data-l="To">${esc(fW(h.to))} ${P(h.to).getFullYear()}</td><td class="num" data-l="Days">${dd(h.from,h.to)+1}</td><td data-l="Status">${h.expected?'<span class="tag">Expected</span>':'Confirmed'}</td><td data-l=""><button class="lnk" type="button" data-hd="${esc(h.id)}">Edit</button></td></tr>`).join('')||`<tr><td colspan="6" class="empty">No holidays added.</td></tr>`;
 }
 
-function renderTabs(){for(const b of document.querySelectorAll('[data-tab]'))b.setAttribute('aria-selected',b.dataset.tab===ui.tab);
-  for(const t of['plan','list','docs','hols','data'])$('#t-'+t).hidden=ui.tab!==t;renderData()}
-function renderAll(){derive();
+/* work flow */
+const FPOS=['CONSULTANT','SENIOR','SR','GP"B"','REGISTRAR'];
+const PALIAS={CONS:'CONSULTANT',CONSULTANT:'CONSULTANT',CONSULTANTS:'CONSULTANT',SNR:'SENIOR',SENIOR:'SENIOR',SR:'SR',GP:'GPB',GPB:'GPB',REG:'REGISTRAR',REGISTRAR:'REGISTRAR',REGISTRARS:'REGISTRAR'};
+const posKey=p=>{const k=String(p||'').toUpperCase().replace(/[^A-Z]/g,'');return PALIAS[k]||k};
+const posRank=p=>{const k=posKey(p),i=FPOS.findIndex(x=>posKey(x)===k);return i<0?99:i};
+const canonPos=p=>{p=String(p||'').trim().replace(/\s+/g,' ');if(!p)return'';const i=posRank(p);return i<99?FPOS[i]:p.toUpperCase()};
+/* put a row in its place by position: after the last row with the same position, otherwise before the first row of a later position */
+function placeRow(rows,item){const k=posKey(item.pos);if(!k){rows.push(item);return}
+  let last=-1;rows.forEach((x,i)=>{if(posKey(x.pos)===k)last=i});if(last>=0){rows.splice(last+1,0,item);return}
+  const rk=posRank(item.pos);if(rk<99){const i=rows.findIndex(x=>posKey(x.pos)&&posRank(x.pos)>rk);if(i>=0){rows.splice(i,0,item);return}}
+  rows.push(item)}
+/* the doctor's position from the work plans (this month first, then earlier months, then later) */
+function docPos(doc){if(!doc)return'';const ks=flowKeys(),m=ui.fm;const order=[m,...ks.filter(k=>k<m).reverse(),...ks.filter(k=>k>m)];
+  for(const k of order){const f=S.flows[k];if(!f)continue;for(const pg of f.pages)for(const sc of pg.secs)for(const r of sc.rows)if(r.doc===doc&&(r.pos||'').trim())return canonPos(r.pos)}
+  const d=DM[doc];return d&&/consult/i.test(d.group||'')?'CONSULTANT':''}
+/* shrink a position that does not fit its column, so the cell line never covers a letter */
+function fitPos(){const host=$('#fSheets');if(!host||!host.clientWidth)return;
+  for(const td of host.querySelectorAll('td.fp')){td.style.fontSize='';if(!td.textContent.trim())continue;
+    const cs=getComputedStyle(td),room=td.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)-1;if(room<=0)continue;
+    const rg=document.createRange();rg.selectNodeContents(td);let fs=parseFloat(cs.fontSize),n=0;
+    while(rg.getBoundingClientRect().width>room&&fs>7&&n++<40){fs-=.5;td.style.fontSize=fs+'px'}}}
+let fitW=-1;if(window.ResizeObserver)new ResizeObserver(()=>{const w=$('#fSheets').clientWidth;if(w!==fitW){fitW=w;fitPos()}}).observe(document.getElementById('fSheets')||document.body);
+const dmy=s=>{const d=P(s);return d.getDate()+'/'+(d.getMonth()+1)+'/'+d.getFullYear()};
+const mkLabel=mk=>MONL[+mk.slice(5,7)-1]+' '+mk.slice(0,4);
+const periodText=mk=>{const a=mk+'-01',b=mEnd(a);return`Period: 1 ${MONL[P(a).getMonth()]} ${P(a).getFullYear()} – ${P(b).getDate()} ${MONL[P(b).getMonth()]} ${P(b).getFullYear()}`};
+const flowKeys=()=>Object.keys(S.flows||{}).sort();
+function curFlow(){const ks=flowKeys();if(!ks.length)return null;if(!ui.fm||!S.flows[ui.fm])ui.fm=ks.includes(TODAY.slice(0,7))?TODAY.slice(0,7):ks[ks.length-1];return S.flows[ui.fm]}
+function autoLv(doc,mk){if(!doc||!DM[doc])return[];const a=mk+'-01',b=mEnd(a);return S.leaves.filter(l=>l.doc===doc&&l.from<=b&&l.to>=a).sort((x,y)=>x.from.localeCompare(y.from)).map(l=>({f:dmy(l.from),t:dmy(l.to)}))}
+function parseDT(t,end){t=String(t||'').trim();let m=t.match(/^(\d{1,2})\s*\/+\s*(\d{1,2})\s*\/+\s*(\d{2,4})$/);if(m){let y=+m[3];if(y<100)y+=2000;return F(new Date(y,+m[2]-1,+m[1]))}
+  m=t.match(/^([A-Za-z]{3})[a-z]*[-\s]+(\d{2,4})$/);if(m){const i=MON.findIndex(x=>x.toLowerCase()===m[1].toLowerCase());if(i>=0){let y=+m[2];if(y<100)y+=2000;return end?F(new Date(y,i+1,0)):F(new Date(y,i,1))}}return null}
+function inMonth(lv,mk){const a=mk+'-01',b=mEnd(a);return(lv||[]).filter(x=>{const f=parseDT(x.f,false),t=parseDT(x.t,true);if(!f&&!t)return!!(x.f||x.t);return(!f||f<=b)&&(!t||t>=a)})}
+function rowLv(fl,row,mk){return inMonth(rowLv0(fl,row,mk),mk)}
+function rowLv0(fl,row,mk){if(fl.status==='published'&&fl.frozen&&fl.frozen[row.id])return fl.frozen[row.id];if(row.lm)return row.lv||[];return autoLv(row.doc,mk)}
+const rowName=row=>row.doc&&DM[row.doc]?DM[row.doc].name:(row.name||'');
+function renderFlow(){
+  const el=$('#fSheets');if(!el||!S.flows)return;
+  const uv=(ui.fv||'forms')==='units';$('#fMnav').hidden=uv;$('#fNew').hidden=uv;
+  if(uv){for(const c of document.querySelectorAll('[data-fv]'))c.setAttribute('aria-pressed',c.dataset.fv==='units');$('#fPub').hidden=true;
+    $('#fBan').className='panel fbanner';$('#fBan').innerHTML='<b>Unit doctors stay the same every month</b>; only the stations change on the monthly work plan. Tap a name to move it to the other unit, make it head of unit or change its place in the list.';
+    el.innerHTML=unitSheet();fitPos();return}
+  const ks=flowKeys(),fl=curFlow();
+  $('#fMonth').innerHTML=ks.map(k=>`<option value="${k}">${mkLabel(k)} · ${S.flows[k].status==='published'?'published':'draft'}</option>`).join('');
+  if(fl)$('#fMonth').value=ui.fm;
+  const i=ks.indexOf(ui.fm);$('#fPrev').disabled=i<=0;$('#fNext').disabled=i<0||i>=ks.length-1;
+  for(const c of document.querySelectorAll('[data-fv]'))c.setAttribute('aria-pressed',c.dataset.fv===(ui.fv||'forms'));
+  if(!fl){el.innerHTML='<p class="empty">No work flow yet. Press Start next month.</p>';$('#fBan').innerHTML='';$('#fPub').hidden=true;return}
+  const pub=fl.status==='published';$('#fPub').hidden=false;$('#fPub').textContent=pub?'Unpublish to edit':'Publish';
+  $('#fBan').className='panel fbanner'+(pub?' pub':'');
+  $('#fBan').innerHTML=pub?`<b>${esc(mkLabel(ui.fm))} is published${fl.published?' ('+esc(fDY(F(new Date(fl.published))))+')':''}.</b> It is kept exactly as published, including its leave dates. Press <b>Unpublish to edit</b> to change it.`
+    :`<b>${esc(mkLabel(ui.fm))} is a draft.</b> Tap a row to change the doctor, position, leave dates or notes; tap a station title or the page title to rename it. Leave dates fill in from the leaves you have entered, and only leave in this month shows (including leave that started last month); a doctor available all month has no dates. When it is ready, press <b>Publish</b>. <button class="lnk" type="button" id="fDel">Delete this draft</button>`;
+  const head=(title,pi)=>`<div class="shd"><p class="l1">${esc(S.form.l1)}</p><p class="l1">${esc(S.form.l2)}</p><p class="l3">${esc(S.form.l3)}</p><p class="ttl${pub||pi==null?'':' ed'}"${pub||pi==null?'':` data-fpg="${pi}"`}>${esc(title)}</p><p class="per">${esc(periodText(ui.fm))}</p></div>`;
+  el.innerHTML=fl.pages.map((pg,pi)=>`<div class="sheet form">${head(pg.title,pi)}${pg.secs.map((sc,si)=>secTable(fl,sc,pi,si,pub)).join('')}${pub?'':`<button type="button" class="fadd" data-fsecadd="${pi}">+ Add station to ${esc(pg.title)}</button>`}${sigRow(['A','B'].filter(u=>pg.secs.some(sc=>(sc.unit==='B'?'B':'A')===u)))}</div>`).join('');
+  fitPos();
+}
+function secTable(fl,sc,pi,si,pub){
+  const rows=sc.rows,span=[];let start=-1;
+  for(let r=0;r<rows.length;r++){const p=(rows[r].pos||'').trim();if(p&&start>=0&&(rows[start].pos||'').trim()===p){span[start]++;span[r]=0}else{span[r]=1;start=r}}
+  const body=rows.map((row,r)=>{const lv=rowLv(fl,row,ui.fm),nm=rowName(row);
+    const pc=span[r]===0?'':`<td class="fp"${span[r]>1?` rowspan="${span[r]}"`:''}>${esc(row.pos||'')}</td>`;
+    return`<tr${pub?'':` class="ed" data-frow="${pi}:${si}:${r}"`}>${pc}<td class="${row.doc?'':'txt'}">${esc(nm)}</td><td>${lv.map(x=>esc(x.f)).join('<br>')}</td><td>${lv.map(x=>esc(x.t)).join('<br>')}</td><td>${esc(row.note||'')}</td></tr>`}).join('');
+  return`<table class="ft"><colgroup><col style="width:16%"><col style="width:29%"><col style="width:15%"><col style="width:15%"><col style="width:25%"></colgroup><thead><tr><th colspan="5" class="st${pub?'':' ed'}"${pub?'':` data-fsec="${pi}:${si}"`}>${esc(sc.title)}</th></tr><tr><th>${sc.ph?'POSITION':''}</th><th>NAME</th><th>LEAVE FROM</th><th>LEAVE TO</th><th>NOTES</th></tr></thead><tbody>${body||'<tr><td colspan="5">&nbsp;</td></tr>'}</tbody></table>${pub?'':`<button type="button" class="fadd" data-frowadd="${pi}:${si}">+ Add row to ${esc(sc.title)}</button>`}`;
+}
+function unitData(fl){const U={A:new Map(),B:new Map()};
+  for(const pg of fl.pages)for(const sc of pg.secs){let last='';for(const row of sc.rows){const pos=(row.pos||'').trim()||last;last=pos;const nm=rowName(row);if(!nm)continue;
+    const m=U[sc.unit==='B'?'B':'A'],key=row.doc||('t:'+nm.toLowerCase());if(!m.has(key))m.set(key,{nm,pos,st:[],notes:[]});const o=m.get(key);
+    if(!o.st.includes(sc.title))o.st.push(sc.title);if(row.note&&!o.notes.includes(row.note))o.notes.push(row.note);
+    const a=FPOS.indexOf(pos),b=FPOS.indexOf(o.pos);if(a>=0&&(b<0||a<b))o.pos=pos}}
+  return U}
+function unitSheets(fl,head,sig){const U=unitData(fl),on=new Set();for(const u of['A','B'])for(const k of U[u].keys())on.add(k);
+  const off=S.doctors.filter(d=>!on.has(d.id)).map(d=>d.name);const ord=p=>{const i=FPOS.indexOf(p);return i<0?9:i};
+  return['A','B'].map(u=>{const L=[...U[u].values()].sort((a,b)=>ord(a.pos)-ord(b.pos)||a.nm.localeCompare(b.nm));let rows='';
+    for(let i=0;i<L.length;i++){const first=!(i>0&&L[i-1].pos===L[i].pos);let span=1;if(first)for(let j=i+1;j<L.length&&L[j].pos===L[i].pos;j++)span++;
+      rows+=`<tr>${first?`<td class="fp"${span>1?` rowspan="${span}"`:''}>${esc(L[i].pos)}</td>`:''}<td>${esc(L[i].nm)}</td><td>${esc(L[i].st.join(', '))}</td><td>${esc(L[i].notes.join(', '))}</td></tr>`}
+    return`<div class="sheet form units">${head('UNIT '+u+' DOCTORS',null)}<table class="ft"><colgroup><col style="width:18%"><col style="width:32%"><col style="width:28%"><col style="width:22%"></colgroup><thead><tr><th colspan="4" class="st">UNIT ${u} · ${L.length} DOCTORS</th></tr><tr><th>POSITION</th><th>NAME</th><th>STATION</th><th>NOTES</th></tr></thead><tbody>${rows||'<tr><td colspan="4">No doctors</td></tr>'}</tbody></table>${u==='B'&&off.length?`<p class="foff">Not on this month's work flow: ${esc(off.join(', '))}</p>`:''}${sig}</div>`}).join('')}
+
+const drName=n=>/^dr\.?\s/i.test(n)?n:'Dr. '+n;
+function sigRow(units){const B=[];for(const u of units){const h=S.unitHead&&S.unitHead[u];if(h&&DM[h])B.push(['Head of Unit '+u,drName(DM[h].name)])}
+  B.push([S.form.sig1,S.form.sig2]);return`<div class="sigs">${B.map(([t,n])=>`<div class="sg"><span class="sgsp"></span><span>${esc(t)}</span><span class="nm2">${esc(n)}</span></div>`).join('')}</div>`}
+const unitList=u=>{const h=S.unitHead[u];const L=(S.units[u]||[]).filter(id=>DM[id]&&id!==h);return h&&DM[h]?[h,...L]:L};
+function unitSheet(){const sig=sigRow(['A','B']);
+  const tab=u=>{const L=unitList(u);return`<div><table class="ft ul"><colgroup><col style="width:14%"><col></colgroup><thead><tr><th colspan="2" class="st">UNIT ${u}</th></tr><tr><th>NO.</th><th>NAME</th></tr></thead><tbody>${L.map((id,i)=>`<tr class="ed" data-ud="${u}:${esc(id)}"><td>${i+1}</td><td class="un"><div class="unw"><span>${esc(DM[id].name)}${id===S.unitHead[u]?' <span class="hu">(Head of Unit)</span>':''}</span><span class="uact"><button type="button" data-umv="${u}:${esc(id)}">Move to Unit ${u==='A'?'B':'A'}</button><button type="button" data-urm="${u}:${esc(id)}">Remove</button></span></div></td></tr>`).join('')||'<tr><td colspan="2">No doctors</td></tr>'}</tbody></table><button type="button" class="fadd" data-uadd="${u}">+ Add a doctor to Unit ${u}</button></div>`};
+  const inU=new Set([...unitList('A'),...unitList('B')]);const off=S.doctors.filter(d=>!inU.has(d.id)).map(d=>d.name);
+  return`<div class="sheet form units"><div class="shd"><p class="l1">${esc(S.form.l1)}</p><p class="l1">${esc(S.form.l2)}</p><p class="ttl">UNIT DOCTORS</p></div><div class="ucols">${tab('A')}${tab('B')}</div>${sig}</div>${off.length?`<p class="foff fadd-note">Not in a unit: ${esc(off.join(', '))}</p>`:''}`}
+function renderTabs(){if(ui.tab==='flow')ui.tab='plan';const plan=ui.sec==='plan';
+  for(const b of document.querySelectorAll('[data-tab]'))b.setAttribute('aria-selected',b.dataset.tab===ui.tab);
+  for(const b of document.querySelectorAll('[data-sec]'))b.setAttribute('aria-pressed',b.dataset.sec===(plan?'plan':'leave'));
+  document.body.classList.toggle('sec-plan',plan);
+  for(const t of['plan','list','docs','hols','data'])$('#t-'+t).hidden=plan||ui.tab!==t;$('#t-flow').hidden=!plan;renderData()}
+function renderAll(){derive();bucketIndex();
   const p=S.period;$('#sub').textContent=`${MONL[P(p.from).getMonth()]} ${P(p.from).getFullYear()} to ${MONL[P(p.to).getMonth()]} ${P(p.to).getFullYear()} · ${pl(S.doctors.length,'doctor')} · ${pl(LV().length,'leave')}`;
-  renderQuery();renderTabs();renderPlan();renderList();renderDocs();renderHols()}
+  renderQuery();renderTabs();renderPlan();renderList();renderDocs();renderHols();renderFlow()}
 
 /* dialogs */
 const openD=d=>{try{d.showModal()}catch(e){d.setAttribute('open','')}};
 const closeD=d=>{try{d.close()}catch(e){d.removeAttribute('open')}};
-function docOptions(val,blank){return(blank?'<option value="">Choose a doctor</option>':'')+S.groups.map(g=>{const ds=S.doctors.filter(d=>d.group===g);return ds.length?`<optgroup label="${esc(g)}">${ds.map(d=>`<option value="${esc(d.id)}"${d.id===val?' selected':''}>${esc(d.name)}</option>`).join('')}</optgroup>`:''}).join('')}
+function docOptions(val,blank){bucketIndex();return(blank?'<option value="">Choose a doctor</option>':'')+BK.map(bk=>{const g=bk.label,ds=bk.ids.map(id=>DM[id]).filter(Boolean);return ds.length?`<optgroup label="${esc(g)}">${ds.map(d=>`<option value="${esc(d.id)}"${d.id===val?' selected':''}>${esc(d.name)}</option>`).join('')}</optgroup>`:''}).join('')}
 
 let eL=null;
 function openLeave(id,pre){eL=id?S.leaves.find(l=>l.id===id)||null:null;pre=pre||{};
@@ -865,6 +1171,7 @@ function groupOptions(val){return S.groups.map(g=>`<option${g===val?' selected':
 function openDoc(id,group){eD=id?DM[id]||null:null;
   $('#dDt').textContent=eD?'Edit doctor':'Add doctor';$('#dName').value=eD?eD.name:'';
   $('#dGroup').innerHTML=groupOptions(eD?eD.group:(group||S.groups[0]));$('#dNewW').hidden=true;$('#dNew').value='';
+  $('#dUnit').value=eD?(unitList('A').includes(eD.id)?'A':unitList('B').includes(eD.id)?'B':''):'';
   const del=$('#dDel');del.hidden=!eD;del.dataset.armed='';del.textContent='Remove doctor';
   const n=eD?S.leaves.filter(l=>l.doc===eD.id).length:0;$('#dMsg').textContent=eD?pl(n,'leave')+' recorded for this doctor.':'';$('#dMsg').className='msg';
   openD($('#dD'));if(!eD)setTimeout(()=>$('#dName').focus(),50)}
@@ -873,8 +1180,9 @@ $('#fD').addEventListener('submit',e=>{e.preventDefault();const name=$('#dName')
   if(!name){m.textContent='Type the doctor’s name.';return}
   if(S.doctors.some(d=>d!==eD&&d.name.toLowerCase()===name.toLowerCase())){m.textContent='There is already a doctor with this name.';return}
   let g=$('#dGroup').value;if(g==='__new'){g=$('#dNew').value.trim();if(!g){m.textContent='Type the new group name.';return}const ex=S.groups.find(x=>x.toLowerCase()===g.toLowerCase());if(ex)g=ex}
-  const id=eD&&eD.id;closeD($('#dD'));
-  change(()=>{if(!S.groups.includes(g))S.groups.push(g);if(id){const d=S.doctors.find(x=>x.id===id);d.name=name;d.group=g}else S.doctors.push({id:uid('d'),name,group:g})},(id?'Saved ':'Added ')+name,true)});
+  const id=eD&&eD.id,nu=$('#dUnit').value;closeD($('#dD'));
+  change(()=>{if(!S.groups.includes(g))S.groups.push(g);let did=id;if(id){const d=S.doctors.find(x=>x.id===id);d.name=name;d.group=g}else{did=uid('d');S.doctors.push({id:did,name,group:g})}
+    const cur=S.units.A.includes(did)?'A':S.units.B.includes(did)?'B':'';if(cur!==nu)setUnit(did,nu,false)},(id?'Saved ':'Added ')+name,true)});
 $('#dDel').addEventListener('click',()=>{if(!eD)return;const b=$('#dDel'),id=eD.id,name=eD.name,n=S.leaves.filter(l=>l.doc===id).length;
   if(!b.dataset.armed){b.dataset.armed='1';b.textContent=n?`Tap again to remove with ${pl(n,'leave')}`:'Tap again to remove';return}
   closeD($('#dD'));change(()=>{S.doctors=S.doctors.filter(d=>d.id!==id);S.leaves=S.leaves.filter(l=>l.doc!==id)},'Removed '+name,true)});
@@ -911,6 +1219,93 @@ $('#fH').addEventListener('submit',e=>{e.preventDefault();const name=$('#hName')
   change(()=>{if(id)Object.assign(S.holidays.find(h=>h.id===id),{name,from:a,to:b,expected:ex});else S.holidays.push({id:uid('h'),name,from:a,to:b,expected:ex})},id?'Holiday updated':'Holiday added',true)});
 $('#hDel').addEventListener('click',()=>{if(!eH)return;const id=eH.id;closeD($('#dH'));change(()=>{S.holidays=S.holidays.filter(h=>h.id!==id)},'Holiday deleted',true)});
 
+/* work flow editing */
+let eFR=null,eFS=null,eFP=null,frPosAuto=null;
+function openFRow(pi,si,r){const fl=curFlow();if(!fl||fl.status==='published')return;const sc=fl.pages[pi].secs[si];
+  const row=r>=0?sc.rows[r]:{pos:'',doc:null,name:'',note:'',lm:false,lv:[]};eFR={pi,si,r};
+  $('#dFRt').textContent=r>=0?'Edit row':'Add a row to '+sc.title;$('#frPos').value=row.pos||'';
+  $('#frDoc').innerHTML=docOptions(row.doc||'',!row.doc&&!row.name)+'<optgroup label="Other"><option value="__txt">Someone not in the doctor list</option></optgroup>';
+  if(!row.doc&&row.name)$('#frDoc').value='__txt';$('#frName').value=row.doc?'':(row.name||'');
+  $('#frMan').checked=!!row.lm;const lv=(row.lv&&row.lv[0])||{f:'',t:''};$('#frF').value=lv.f||'';$('#frT').value=lv.t||'';
+  $('#frNote').value=row.note||'';$('#frMsg').textContent='';
+  $('#frSec').innerHTML=fl.pages.map((pg,a)=>`<optgroup label="${esc(pg.title)}">${pg.secs.map((x,b)=>`<option value="${a}:${b}">${esc(x.title)} (Unit ${x.unit==='B'?'B':'A'})</option>`).join('')}</optgroup>`).join('');$('#frSec').value=pi+':'+si;frPosAuto=r<0?'':null;
+  $('#frDel').hidden=r<0;$('#frUp').hidden=r<=0;$('#frDown').hidden=r<0||r>=sc.rows.length-1;frShow();openD($('#dFR'))}
+function frShow(){const v=$('#frDoc').value;$('#frNameW').hidden=v!=='__txt';const lv=v&&v!=='__txt'?autoLv(v,ui.fm):[];
+  $('#frAuto').textContent=v==='__txt'?'This person is not in the doctor list, so leave dates cannot fill in by themselves.':lv.length?'Leave dates from the leaves entered: '+lv.map(x=>x.f+' to '+x.t).join(' and '):(v?'No leave entered for this doctor in '+mkLabel(ui.fm)+'.':'');
+  $('#frManW').hidden=!$('#frMan').checked}
+$('#frDoc').addEventListener('change',()=>{if(frPosAuto!==null){const cur=$('#frPos').value.trim();if(!cur||cur===frPosAuto){const v=$('#frDoc').value,p=v&&v!=='__txt'?docPos(v):'';$('#frPos').value=p;frPosAuto=p}}frShow()});
+$('#frPos').addEventListener('input',()=>{if(frPosAuto!==null&&$('#frPos').value.trim()!==frPosAuto)frPosAuto=null});$('#frMan').addEventListener('change',frShow);
+$('#fFR').addEventListener('submit',e=>{e.preventDefault();const v=$('#frDoc').value,nm=$('#frName').value.trim().replace(/\s+/g,' ');
+  if(!v){$('#frMsg').textContent='Choose a doctor.';return}if(v==='__txt'&&!nm){$('#frMsg').textContent='Type the name.';return}
+  const man=$('#frMan').checked;const row={pos:canonPos($('#frPos').value),doc:v==='__txt'?null:v,name:v==='__txt'?nm:'',note:$('#frNote').value.trim(),lm:man,lv:man?[{f:$('#frF').value.trim(),t:$('#frT').value.trim()}]:[]};
+  const{pi,si,r}=eFR,mk=ui.fm,[tp,ts]=$('#frSec').value.split(':').map(Number);closeD($('#dFR'));const moved=tp!==pi||ts!==si;
+  const tt=S.flows[mk].pages[tp].secs[ts].title,where=row.pos?' with '+row.pos:'';
+  change(()=>{const f=S.flows[mk],rows=f.pages[pi].secs[si].rows,dest=f.pages[tp].secs[ts].rows;
+    if(r<0){placeRow(dest,Object.assign({id:uid('r')},row));return}
+    const item=rows[r],pc=posKey(item.pos)!==posKey(row.pos);Object.assign(item,row);
+    if(moved||(pc&&row.pos)){rows.splice(rows.indexOf(item),1);placeRow(dest,item)}},
+    r<0?(moved?'Row added to '+tt+where:'Row added'+where):moved?'Moved to '+tt+where:'Row updated',true)});
+$('#frDel').addEventListener('click',()=>{const{pi,si,r}=eFR,mk=ui.fm;closeD($('#dFR'));change(()=>{S.flows[mk].pages[pi].secs[si].rows.splice(r,1)},'Row removed',true)});
+const frMove=d=>{const{pi,si,r}=eFR,mk=ui.fm;closeD($('#dFR'));change(()=>{const rows=S.flows[mk].pages[pi].secs[si].rows;const[x]=rows.splice(r,1);rows.splice(r+d,0,x)},'Row moved',true)};
+$('#frUp').addEventListener('click',()=>frMove(-1));$('#frDown').addEventListener('click',()=>frMove(1));
+function openFSec(pi,si){const fl=curFlow();if(!fl||fl.status==='published')return;const secs=fl.pages[pi].secs;const sc=si>=0?secs[si]:{title:'',unit:(secs[0]||{}).unit||'A',ph:false,rows:[]};eFS={pi,si};
+  $('#dFSt').textContent=si>=0?'Edit station':'Add a station';$('#fsTitle').value=sc.title;$('#fsUnit').value=sc.unit||'A';$('#fsPh').checked=!!sc.ph;
+  const del=$('#fsDel');del.hidden=si<0;del.dataset.armed='';del.textContent='Delete station';$('#fsUp').hidden=si<=0;$('#fsDown').hidden=si<0||si>=secs.length-1;
+  $('#fsMsg').textContent=si>=0?pl(sc.rows.length,'row')+' in this station.':'';$('#fsMsg').className='msg';openD($('#dFS'));if(si<0)setTimeout(()=>$('#fsTitle').focus(),50)}
+$('#fFS').addEventListener('submit',e=>{e.preventDefault();const title=$('#fsTitle').value.trim().replace(/\s+/g,' ');if(!title){$('#fsMsg').textContent='Type the station name.';$('#fsMsg').className='msg warn';return}
+  const unit=$('#fsUnit').value,ph=$('#fsPh').checked,{pi,si}=eFS,mk=ui.fm;closeD($('#dFS'));
+  change(()=>{const secs=S.flows[mk].pages[pi].secs;if(si>=0)Object.assign(secs[si],{title,unit,ph});else secs.push({id:uid('s'),title,unit,ph,rows:[]})},si>=0?'Station saved':'Station added',true)});
+$('#fsDel').addEventListener('click',()=>{const b=$('#fsDel'),{pi,si}=eFS,mk=ui.fm,n=S.flows[mk].pages[pi].secs[si].rows.length;
+  if(n&&!b.dataset.armed){b.dataset.armed='1';b.textContent=`Tap again to delete with ${pl(n,'row')}`;return}
+  closeD($('#dFS'));change(()=>{S.flows[mk].pages[pi].secs.splice(si,1)},'Station deleted',true)});
+const fsMove=d=>{const{pi,si}=eFS,mk=ui.fm;closeD($('#dFS'));change(()=>{const secs=S.flows[mk].pages[pi].secs;const[x]=secs.splice(si,1);secs.splice(si+d,0,x)},'Station moved',true)};
+$('#fsUp').addEventListener('click',()=>fsMove(-1));$('#fsDown').addEventListener('click',()=>fsMove(1));
+function openFPg(pi){const fl=curFlow();if(!fl||fl.status==='published')return;eFP=pi;$('#fpTitle').value=fl.pages[pi].title;openD($('#dFP'))}
+$('#fFP').addEventListener('submit',e=>{e.preventDefault();const t=$('#fpTitle').value.trim();if(!t)return;const pi=eFP,mk=ui.fm;closeD($('#dFP'));change(()=>{S.flows[mk].pages[pi].title=t},'Title saved',true)});
+$('#fHead').addEventListener('click',()=>{const f=S.form;$('#fh1').value=f.l1;$('#fh2').value=f.l2;$('#fh3').value=f.l3;$('#fh4').value=f.sig1;$('#fh5').value=f.sig2;openD($('#dFH'))});
+$('#fFH').addEventListener('submit',e=>{e.preventDefault();const v={l1:$('#fh1').value.trim(),l2:$('#fh2').value.trim(),l3:$('#fh3').value.trim(),sig1:$('#fh4').value.trim(),sig2:$('#fh5').value.trim()};closeD($('#dFH'));change(()=>{S.form=v},'Header saved',true)});
+$('#fSheets').addEventListener('click',e=>{const t=e.target.closest('[data-frow],[data-fsec],[data-frowadd],[data-fsecadd],[data-fpg]');if(!t)return;
+  if(t.dataset.frow){const[a,b,c]=t.dataset.frow.split(':').map(Number);openFRow(a,b,c)}
+  else if(t.dataset.frowadd){const[a,b]=t.dataset.frowadd.split(':').map(Number);openFRow(a,b,-1)}
+  else if(t.dataset.fsec){const[a,b]=t.dataset.fsec.split(':').map(Number);openFSec(a,b)}
+  else if(t.dataset.fsecadd!=null)openFSec(+t.dataset.fsecadd,-1);
+  else if(t.dataset.fpg!=null)openFPg(+t.dataset.fpg)});
+$('#fBan').addEventListener('click',e=>{if(e.target.id!=='fDel')return;const mk=ui.fm;change(()=>{delete S.flows[mk]},'Draft of '+mkLabel(mk)+' deleted',true);ui.fm=null;renderFlow()});
+document.querySelector('.fview').addEventListener('click',e=>{const t=e.target.closest('[data-fv]');if(!t)return;ui.fv=t.dataset.fv;keepUI();renderFlow()});
+$('#fMonth').addEventListener('change',()=>{ui.fm=$('#fMonth').value;keepUI();renderFlow()});
+const fStep=d=>{const ks=flowKeys(),i=ks.indexOf(ui.fm);if(ks[i+d]){ui.fm=ks[i+d];keepUI();renderFlow()}};
+$('#fPrev').addEventListener('click',()=>fStep(-1));$('#fNext').addEventListener('click',()=>fStep(1));
+$('#fNew').addEventListener('click',()=>{const ks=flowKeys();let nk,src=null;
+  if(ks.length){const last=ks[ks.length-1];nk=mAdd(last+'-01',1).slice(0,7);src=S.flows[last]}else nk=TODAY.slice(0,7);
+  ui.fm=nk;keepUI();if(S.flows[nk]){renderFlow();return}
+  change(()=>{const pages=src?JSON.parse(JSON.stringify(src.pages)):flowFromTpl(S.doctors).pages;
+    for(const pg of pages){pg.id=uid('p');for(const sc of pg.secs){sc.id=uid('s');for(const r of sc.rows){r.id=uid('r');r.lm=false;r.lv=[]}}}
+    S.flows[nk]={status:'draft',pages}},`${mkLabel(nk)} started as a copy of ${src?mkLabel(ks[ks.length-1]):'the template'}`,true)});
+$('#fPub').addEventListener('click',()=>{const mk=ui.fm,fl=S.flows[mk];if(!fl)return;
+  if(fl.status==='published')change(()=>{const f=S.flows[mk];f.status='draft';delete f.frozen;f.published=null},mkLabel(mk)+' is a draft again',true);
+  else change(()=>{const f=S.flows[mk],fr={};for(const pg of f.pages)for(const sc of pg.secs)for(const r of sc.rows)fr[r.id]=rowLv(f,r,mk);f.frozen=fr;f.status='published';f.published=new Date().toISOString()},mkLabel(mk)+' published',true)});
+$('#fPrint').addEventListener('click',()=>{document.body.dataset.print='flow';try{window.print()}catch(e){toast('Printing is not available here')}});
+addEventListener('afterprint',()=>{delete document.body.dataset.print});
+addEventListener('beforeprint',()=>{if(ui.sec==='plan')document.body.dataset.print='flow'});
+
+/* unit doctors */
+let eU=null;
+function setUnit(id,u,head){for(const k of['A','B']){if(k!==u){S.units[k]=S.units[k].filter(x=>x!==id);if(S.unitHead[k]===id)S.unitHead[k]=null}}
+  if(u){if(!S.units[u].includes(id))S.units[u].push(id);if(head)S.unitHead[u]=id;else if(S.unitHead[u]===id)S.unitHead[u]=null}}
+function openUnit(u,id){eU={u,id};const add=!id;$('#dUt').textContent=add?'Add a doctor to Unit '+u:DM[id].name;
+  $('#uDocW').hidden=!add;if(add)$('#uDoc').innerHTML=docOptions('',true);
+  $('#uUnit').value=u;$('#uHead').checked=!add&&S.unitHead[u]===id;
+  const L=unitList(u),i=L.indexOf(id);$('#uUp').hidden=add||i<=0||id===S.unitHead[u]||(i===1&&S.unitHead[u]);$('#uDown').hidden=add||i<0||i>=L.length-1||id===S.unitHead[u];openD($('#dU'))}
+$('#fU').addEventListener('submit',e=>{e.preventDefault();const{u,id:id0}=eU,id=id0||$('#uDoc').value;if(!id||!DM[id])return;const nu=$('#uUnit').value,hd=$('#uHead').checked;closeD($('#dU'));
+  change(()=>setUnit(id,nu,hd),DM[id].name+(nu?' is in Unit '+nu:' is not in a unit'),true)});
+const uMove=d=>{const{u,id}=eU;closeD($('#dU'));change(()=>{const L=unitList(u).filter(x=>x!==S.unitHead[u]);const i=L.indexOf(id);if(i<0)return;L.splice(i,1);L.splice(i+d,0,id);S.units[u]=L},'Order changed',true)};
+$('#uUp').addEventListener('click',()=>uMove(-1));$('#uDown').addEventListener('click',()=>uMove(1));
+$('#fSheets').addEventListener('click',e=>{const b=e.target.closest('[data-umv],[data-urm]');
+  if(b){const[u,id]=(b.dataset.umv||b.dataset.urm).split(':');if(!DM[id])return;const o=u==='A'?'B':'A',nm=DM[id].name;
+    if(b.dataset.umv)change(()=>setUnit(id,o,false),nm+' moved to Unit '+o,true);else change(()=>setUnit(id,'',false),nm+' removed from Unit '+u,true);return}
+  const t=e.target.closest('[data-ud],[data-uadd]');if(!t)return;
+  if(t.dataset.ud){const[u,id]=t.dataset.ud.split(':');openUnit(u,id)}else openUnit(t.dataset.uadd,null)});
+
 /* exports */
 function fileOut(name,text,type){const blob=new Blob([text],{type});
   if(navigator.standalone&&navigator.canShare){const f=new File([blob],name,{type});if(navigator.canShare({files:[f]})){navigator.share({files:[f]}).catch(()=>{});return}}
@@ -921,8 +1316,8 @@ async function copyText(t,ok){try{await navigator.clipboard.writeText(t);toast(o
 $('#copyX').addEventListener('click',()=>copyText([HEAD,...rowsOut()].map(r=>r.map(c=>c.replace(/[\t\n]/g,' ')).join('\t')).join('\n'),'Copied. Paste it into Excel.'));
 $('#dlCsv').addEventListener('click',()=>{const q=c=>/[",\n]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c;fileOut('Neonatal leaves '+TODAY+'.csv','﻿'+[HEAD,...rowsOut()].map(r=>r.map(q).join(',')).join('\r\n'),'text/csv')});
 $('#copyList').addEventListener('click',()=>{const a=ui.from,b=ui.to;const n=new Set(lastWho.map(l=>l.doc)).size;let t=`Doctors away ${fR(a,b)}: ${n} of ${S.doctors.length}\n`,g=null;
-  for(const l of lastWho){const d=DM[l.doc],e=EF.get(l.id),hs=holText(l);if(d.group!==g){g=d.group;t+=`\n${g}\n`}t+=`- ${d.name}: start ${fWY(l.from)} (last working day ${fWY(e.last)}), return ${fWY(l.to)} official / ${fWY(e.back)} actual, ${pl(dd(l.from,l.to)+1,'day')}${hs?'. Holidays: '+hs:''}\n`}copyText(t.trim(),'List copied')});
-$('#printList').addEventListener('click',()=>{try{window.print()}catch(e){toast('Printing is not available here')}});
+  for(const l of lastWho){const d=DM[l.doc],e=EF.get(l.id),hs=holText(l);if(BI[l.doc]!==g){g=BI[l.doc];t+=`\n${(BK[g]||{}).label||''}\n`}t+=`- ${d.name}: start ${fWY(l.from)} (last working day ${fWY(e.last)}), return ${fWY(l.to)} official / ${fWY(e.back)} actual, ${pl(dd(l.from,l.to)+1,'day')}${hs?'. Holidays: '+hs:''}\n`}copyText(t.trim(),'List copied')});
+$('#printList').addEventListener('click',()=>{delete document.body.dataset.print;try{window.print()}catch(e){toast('Printing is not available here')}});
 const BKKEY='nlt-lastbackup-v1';
 const bkName=()=>'Neonatal leaves backup '+TODAY+'.json';
 const bkText=()=>JSON.stringify(Object.assign({app:'neonatal-leaves-tracker'},S),null,1);
@@ -963,8 +1358,11 @@ document.addEventListener('click',e=>{const t=e.target.closest('button,[data-tk]
   if(t.dataset.gi!=null){openGroup(+t.dataset.gi);return}
   if(t.dataset.hd){openHol(t.dataset.hd);return}
   if(t.dataset.p){[ui.from,ui.to]=preset(t.dataset.p);followPlan();keepUI();renderQuery();renderPlan();return}
-  if(t.dataset.tab){ui.tab=t.dataset.tab;keepUI();renderTabs();if(t.dataset.go)$('.tabs').scrollIntoView({behavior:'smooth'});return}
+  if(t.dataset.sec){ui.sec=t.dataset.sec;keepUI();renderTabs();renderFlow();scrollTo({top:0});return}
+  if(t.dataset.tab){ui.tab=t.dataset.tab;if(t.dataset.go)ui.sec='leave';keepUI();renderTabs();if(t.dataset.go)$('.tabs').scrollIntoView({behavior:'smooth'});return}
   if(t.dataset.ps!=null){ui.ps=+t.dataset.ps;keepUI();renderPlan();return}
+  if(t.dataset.gb){ui.gb=t.dataset.gb;keepUI();renderAll();return}
+  if(t.dataset.addu!=null){openDoc(null);$('#dUnit').value=t.dataset.addu;return}
   if(t.dataset.tk){openLeave(null,{doc:t.dataset.tk,from:t.dataset.w,to:add(t.dataset.w,4)})}});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches&&e.target.matches('tr[data-lv]'))openLeave(e.target.dataset.lv)});
 function followPlan(){const[ws,we]=planWin();if(+ui.ps!==0&&(ui.from<ws||ui.from>we)){const ms=months();const m=mStart(ui.from);if(ms.includes(m))ui.pm=m}}

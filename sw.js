@@ -1,6 +1,6 @@
 // Neonatal Department Leaves Tracker - offline support
 // Change VERSION each time you upload a new index.html so devices pick up the update.
-const VERSION = 'leaves-v15';
+const VERSION = 'leaves-v21';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './icon-maskable-512.png'];
 
 self.addEventListener('install', e => {

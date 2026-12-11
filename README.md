@@ -1,4 +1,4 @@
-# Neonatal Department Leaves Tracker (version 15)
+# Neonatal Department Leave Tracker – Work Plan (version 21)
 
 Pick any dates and the app shows how many doctors are away, who they are, and how many are away on each day. It covers November 2026 to December 2027 and starts with the 54 doctors and 23 leaves from the Excel planner.
 
@@ -48,6 +48,46 @@ The **Holidays** tab lists Kuwait public holidays for the period. The Islamic on
 | Group E | the rest of old F + old G |
 
 Data already saved on a device is regrouped this way the first time the new version opens.
+
+## What changed in version 21
+
+- Work Plan: a new row goes in its place by position: a consultant with the consultants, an SR with the SRs, and so on. The position fills in from the doctor (from this month's or an earlier work plan) and can be changed before saving. Changing a row's position, or moving it to another station, also puts it in the right place.
+- Work Plan: long positions such as CONSULTANT are made slightly smaller when the column is narrow, so the cell line never covers a letter. On a phone the form keeps its width and scrolls sideways.
+
+## What changed in version 20
+
+- The Leave Tracker now lists doctors **by unit** (Unit A, then Unit B, in the unit order): the "away by unit" summary, the Who is away table, the Planner, the Doctors tab and the doctor pickers. **By group** switches back to the old groups (Consultants, Group A–E) at any time.
+- Doctors tab: Unit A and Unit B cards show the head of unit, and **Add doctor to Unit A/B** adds a doctor straight into that unit.
+
+## What changed in version 19
+
+- Work plan forms now have a **Head of Unit** signature next to the Head of Department: Unit A page – Dr. Anna Bindu John; Unit B page – Dr. Azza Tolba; LR/OT & PNW/ANW page – both. The unit heads come from the Unit doctors list.
+- Leave From / Leave To on a form show only leave in that month (including leave that started the month before). A doctor available the whole month has no dates.
+- **Unit doctors**: each name has **Move to Unit A/B** and **Remove** buttons (with undo). In the monthly work plan, a row can be moved to any station of either unit for that month (Station this month).
+- Printing checked: every table stays inside the A4 page and text wraps inside its cell.
+
+## What changed in version 18
+
+- Unit A and Unit B doctor lists put in the department's order (Unit A: Anna Bindu John, Ahmed Tarek, Yasmeen Al Naqi …; Unit B: Azza Tolba, Ahmed Al Abad, Ebtesam Khudir …). Parakkal Xavier Cyril and Mona Alasumaie added to Unit A.
+
+## What changed in version 17
+
+- New name: **Neonatal Department Leave Tracker – Work Plan**.
+- Two sections, switched at the top: **Leave Tracker** (dates, calendar, Who is away, Planner, All leaves, Doctors, Holidays, Save and transfer) and **Work Plan** (monthly work plan forms and unit doctors). The work plan still takes Leave From / Leave To from the Leave Tracker.
+- **Unit doctors** are now fixed lists that stay the same every month (only the stations change on the monthly forms). Unit A starts with Anna Bindu John and Unit B with Azza Tolba, each marked Head of Unit; names only, numbered, both units on one A4 page. Tap a name to move it, make it head of unit or change its place. The Add doctor form also has a Unit field.
+- Calendar short names tell similar names apart (for example Mohammed Haf. and Mohamed Ham.).
+
+## What changed in version 16
+
+- New **Work flow** tab for the monthly work flow forms (Unit A, Unit B, LR/OT & PNW/ANW), laid out like the printed forms.
+  - November 2026 (from the Excel form) and December 2026 (from the signed paper form) are included as published months.
+  - **Start next month** copies the latest month (stations, positions, doctors, notes). Leave dates fill in by themselves from the leaves entered; any row can have its own typed dates instead.
+  - Tap a row to change the position, doctor, leave dates or notes; add, move or remove rows and stations; rename stations and page titles.
+  - **Publish** keeps the month exactly as it was published, with its leave dates frozen, so past months stay available to view and print. **Unpublish to edit** reopens it.
+  - **Unit doctor lists**: one A4 page each for Unit A and Unit B, by position, with each doctor's stations and notes.
+  - **Print A4** prints the forms (one A4 page per unit) or the unit lists, whichever is on screen.
+  - **Form header** changes the hospital lines and the Head of Department signature.
+- Doctor names tidied for printing: Kareem Baiomy, Ahmed Shahin, Mostafa Ibrahim, Anna Bindu John, Parakkal Xavier Cyril, Mona Alasumaie.
 
 ## What changed in version 15
 
@@ -118,4 +158,4 @@ Data already saved on a device is regrouped this way the first time the new vers
 
 ## Updating the app later
 
-Upload the new `index.html` over the old one. In `sw.js`, change `VERSION = 'leaves-v15'` to `'leaves-v16'` (and so on), and upload that too, so devices pick up the new version. Data saved on each device is kept.
+Upload the new `index.html` over the old one. In `sw.js`, change `VERSION = 'leaves-v21'` to `'leaves-v22'` (and so on), and upload that too, so devices pick up the new version. Data saved on each device is kept.
